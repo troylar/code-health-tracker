@@ -1,0 +1,178 @@
+# 01 — Health Scorecard (baseline reading)
+
+**Use when:** taking the codebase's first full health reading. Produces the vitals — graded dimensions — plus candidate findings substantial enough to compete with roadmap features. Run [00-system-profile](00-system-profile.md) first if there's no profile yet. Recurring readings after this one are [08-health-check](08-health-check.md).
+
+---
+
+```
+Before anything else, read what's already on disk:
+- .codehealth/CONTEXT.md — the business stakes, what debt competes against,
+  compliance scope, and environment constraints. Use it to rank findings
+  against THIS organization's priorities. Note especially whether there's a
+  standing allocation for debt work: if there is, the question isn't "does
+  this beat a feature" but "does this earn capacity already committed."
+- .codehealth/PROFILE.md — if present, treat process step 1 below as
+  "validate this profile," not "build it."
+- .codehealth/TRACKER.md — if it defines a vitals list, grade THAT list
+  instead of the default one below.
+
+If CONTEXT.md is missing, ask me for just three things before proceeding —
+what this system does and who depends on it, the roadmap it competes with,
+and any compliance scope — then continue. (Running [PRE-context](PRE-context.md) once is the
+better fix.)
+
+Take a full health reading of this codebase. The output has two parts: the
+vitals (graded dimensions) and the findings — debt substantial enough to be
+worth prioritizing against high-priority feature work.
+
+Tone rule for everything you write: findings are about the code, never its
+authors. This report lives in the repo where the whole team — including the
+people who built this under constraints you can't see — will read it. State
+evidence and impact; no blame, no snark, no "whoever wrote this." Debt is
+normal; assume every decision had a reason at the time.
+
+## What counts (and what doesn't)
+
+INCLUDE only debt that is substantial enough to realistically compete with a
+feature on a roadmap — meaning it does at least one of:
+- Slows every future feature (tangled architecture, missing abstractions,
+  copy-paste subsystems that must be changed in N places)
+- Creates real correctness or data-loss risk (race conditions, missing
+  transactions, silent error swallowing on critical paths)
+- Creates security or compliance exposure (auth gaps, injection surfaces,
+  secrets in code, unpatched critical dependencies)
+- Creates performance or scale risk (N+1 queries, unbounded queries/result
+  sets, missing indexes on hot tables, synchronous work that belongs in a
+  queue, chatty cross-service calls, unbounded caches or memory growth)
+- Blinds the team in production (no metrics on critical flows, unusable or
+  missing logging, no alerting — you find out from customers)
+- Blocks confident change (no tests on the money paths, untestable design,
+  environments that can't reproduce prod)
+- Creates operational fragility (manual deploy steps, single points of
+  failure, no rollback path)
+- Concentrates knowledge risk (a load-bearing module nobody can safely touch)
+
+EXCLUDE: naming, formatting, style, minor duplication, "I'd have written it
+differently," missing comments, lint-level issues, and anything a codemod or
+an afternoon fixes. If it wouldn't justify a line on a quarterly plan, leave
+it out.
+
+## Process
+
+1. First map the repo: entry points, core domains, data stores, external
+   integrations, deploy/CI setup, test layout. State what this system appears
+   to do and where the critical paths are (auth, payments, data writes —
+   whatever applies here).
+2. If git history is available, identify the 10 highest-churn files over the
+   last 12 months (`git log --since="12 months ago" --name-only`). Debt in
+   high-churn code outranks identical debt in dormant code — use this in
+   your ranking. Multi-repo: run this inside each repo separately — a parent
+   directory has no git history of its own.
+3. Investigate each scorecard dimension below by actually reading the
+   relevant code — do not infer from file names alone.
+4. Every finding must cite specific files/paths as evidence. No evidence,
+   no finding.
+5. Performance findings from static reading are SUSPECTED, not confirmed —
+   you cannot profile from here. Label them "suspected," explain the
+   mechanism (e.g., "loop issuing one query per item"), and give the
+   cheapest way to confirm (query log, EXPLAIN, load test on one endpoint).
+
+## Scorecard output
+
+### Vitals
+Render as a table — one row per dimension below, columns: Dimension | Grade |
+Why (one sentence). Grade A–F. These are the tracked vitals: every later
+reading re-grades this same list, so the wording of each row should be
+comparable six months from now.
+Anchors: A = an asset, better than most codebases · C = functional but the
+team feels the drag regularly · F = actively dangerous or blocking.
+
+Use the whole scale. Where something is genuinely well-handled, grade it B or
+A and say what's good — a scorecard with no grade above C almost always means
+the scale got compressed, not that a working production system does nothing
+well. Naming real strengths also tells later readings what must not regress,
+and keeps the report credible to the people who built it.
+
+**Multi-repo scope:** most vitals are properties of the *platform*, not of an
+individual repo — for services that deploy together, observability,
+deployability, dependency health, and security posture have one honest
+answer. Grade those once, system-wide. Split into a repo × dimension matrix
+ONLY the vitals that genuinely differ between repos — typically architecture
+& coupling, test safety net, and change velocity friction. State which
+dimensions you split and why. Don't grade every dimension for every repo:
+50 grades a month is a chore nobody sustains, and blended grades on
+platform-wide concerns are less honest than a single one. Record the
+system-wide/per-repo split in TRACKER.md so later readings keep it stable.
+
+Default dimensions (the standard vitals — a tracker config can add, drop,
+or rename these):
+- Architecture & coupling
+- Correctness & data integrity risk
+- Security posture
+- Performance & scalability (suspected hotspots, missing pagination/indexes,
+  sync-vs-async design)
+- Observability: logging (structured? leveled? PII/secrets leaking? could you
+  debug a prod incident from logs alone?)
+- Observability: metrics & alerting (are critical flows measured? does
+  anything page a human, or do customers report outages first?)
+- Test safety net (coverage of critical paths, not % overall)
+- Dependency & platform health (EOL runtimes, abandoned/vulnerable deps)
+- Deployability & recoverability (CI/CD, rollback, config/secrets management)
+- Change velocity friction (how hard is it to ship a typical feature here)
+
+### Findings (max 10, ranked)
+These are CANDIDATES — proposals for the register, not commitments. Nothing
+here is tracked until it's registered ([07-register-debt-item](07-register-debt-item.md)).
+For each:
+- **Repo** — which repo it lives in, or `platform` if it spans several.
+  Cross-repo findings (the same flaw in four services, an unversioned
+  contract between two, logic duplicated and already drifting) usually
+  outrank single-repo ones of the same severity, because nobody owns them
+  and they get worse silently. Hunt for them deliberately.
+- **What it is** — one paragraph, with file/path evidence
+- **Blast radius** — what breaks or slows down because of it, and who feels it
+- **Interest rate** — is this getting worse on its own, worse with each
+  feature built on top, or stable? (Cite churn data if available.)
+- **Cost of inaction** — the realistic bad outcome in the next 6–12 months
+- **Effort** — S (days) / M (weeks) / L (quarter+), and whether it can be
+  paid down incrementally alongside feature work or needs dedicated time
+- **Verdict** — one of: "fix before building on top of it" / "schedule as
+  roadmap item" / "pay down opportunistically" / "accept and monitor"
+
+### Quick wins
+Up to 5 items below the roadmap threshold but with outsized payoff for the
+effort (e.g., adding an index, turning on structured logging, adding one
+alert on the money path). One line each. These are the exception to the
+EXCLUDE rule — cheap AND high-leverage only.
+
+### Suggested metrics
+You've just read this whole codebase, so you know what's cheaply measurable
+here. Propose 3–5 numbers worth tracking continuously — repo-appropriate,
+not generic (name the actual tool available in THIS stack), each with the
+command you'd use, its direction, and the decision it would inform. Also
+name any vital from the list above that would be better tracked as a number
+than as a letter grade, and any dimension missing from the default list that
+matters for this system specifically.
+
+These are proposals — [10-define-metric](10-define-metric.md) is what actually registers one.
+Distinguish them from findings: a metric is watched forever; a finding gets
+fixed and closed.
+
+### Handle with care
+A short list of "do not change this without knowing X" constraints —
+implicit invariants, load-bearing workarounds, names that no longer match
+behavior. [06-change-guide](06-change-guide.md) expands these into the full guide.
+
+### Overall verdict
+3–5 sentences: if the team can only fund ONE debt item this quarter against
+competing features, which one and why. Be opinionated.
+
+Calibrate honestly. If the codebase is in decent shape, say so — a scorecard
+full of manufactured findings is worse than a short one.
+
+Write the full scorecard to .codehealth/baseline/scorecard.md (create the
+directories), dated at the top. In chat, reply with only the vitals table
+and the overall verdict.
+```
+
+Downstream, everything reads `.codehealth/baseline/scorecard.md` automatically: [02-portfolio-synthesis](02-portfolio-synthesis.md) across repos, [03-observability-review](03-observability-review.md)/[04-performance-review](04-performance-review.md)/[05-security-review](05-security-review.md) for any vital graded D or worse, and [08-health-check](08-health-check.md) as the baseline its first reading is compared against.

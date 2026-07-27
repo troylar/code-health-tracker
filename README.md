@@ -1,0 +1,104 @@
+# Code Health Tracker
+
+A health tracker for a codebase, built as a set of prompts. Establish a profile, take a baseline reading, set measurable goals for the things you decide to work on, then check in on a schedule and watch the trend.
+
+It works like a personal health tracker, not like an audit. That distinction is the whole point.
+
+## The problem this solves
+
+Ask an AI agent to "find the tech debt in this codebase" and you get a good report. Ask again next month and you get a *different* good report — it finds A and B this time, A and C the next, and B quietly disappears with nobody deciding it was fixed or unimportant.
+
+That's an audit: point-in-time, non-deterministic, and impossible to trend. What you actually want is a register — a curated list where every item has a stable ID and a definition of done you can measure with an exact command, so a session six months from now measures the identical thing and the movement between readings means something.
+
+## How it works
+
+```
+READ                REGISTER                 MEASURE               REMEDIATE
+scorecard and   →   you pick what's      →   monthly checkup   →   fix plan per item;
+checkups            worth tracking;          re-measures every     closes when its own
+produce             each gets an ID +        tracked item          measurements pass,
+CANDIDATES          goal + baseline          against its goal      twice
+```
+
+Three things get tracked, and knowing which bucket something belongs in is most of the discipline:
+
+| Track | What it is | Shape |
+|---|---|---|
+| **Vitals** | Graded judgment per health dimension — the overall read | A–F, re-graded every checkup, anchored to prior grades |
+| **Metrics** | Numbers collected by an exact command, forever | A time series with a direction and an optional guardrail |
+| **Tracked items** | Specific debt you've committed to fixing | A goal with binary criteria and a done state |
+
+**The bucket test:** a number with a target you reach and then stop caring about is a *tracked item*. A number you watch forever is a *metric*. A read that needs judgment rather than a command is a *vital*.
+
+See [SYSTEM.md](SYSTEM.md) for the full architecture — lifecycles, the Debt Index and its limits, file layout, and how multi-repo mode works.
+
+## Quick start
+
+Paste a prompt into Claude Code (or any coding agent) at your repo root. Each one is self-contained and writes its output to a fixed path under `.codehealth/`, so later prompts find what they need on disk — no copy-pasting between runs.
+
+1. **[PRE-context](prompts/PRE-context.md)** — interviews you for what the code can't tell you (business stakes, what debt competes against, compliance scope, tooling constraints) and writes `CONTEXT.md`. Every other prompt reads it. This is what removes fill-in-the-blank blocks from the rest of the kit.
+2. **[00-system-profile](prompts/00-system-profile.md)** — reads the code and records what's being tracked.
+3. **[01-health-scorecard](prompts/01-health-scorecard.md)** — the baseline reading: vitals plus candidate findings.
+4. **[07-register-debt-item](prompts/07-register-debt-item.md)** — pick 3–5 findings worth committing to. Each gets a stable ID, a measurable goal, a baseline measurement, and a tracker issue.
+5. **[08-health-check](prompts/08-health-check.md)** — monthly from then on.
+
+## The prompts
+
+| # | Prompt | Use when |
+|---|--------|----------|
+| pre | [PRE-context](prompts/PRE-context.md) | Run first — interviews you, writes the context every prompt reads |
+| 0 | [00-system-profile](prompts/00-system-profile.md) | Record what's being tracked before assessing it |
+| 1 | [01-health-scorecard](prompts/01-health-scorecard.md) | The baseline reading — vitals + candidate findings |
+| 2 | [02-portfolio-synthesis](prompts/02-portfolio-synthesis.md) | Comparing separate systems that each have their own tracker |
+| 3 | [03-observability-review](prompts/03-observability-review.md) | Screening: logging, metrics, alerting |
+| 4 | [04-performance-review](prompts/04-performance-review.md) | Screening: suspected hotspots + cheap confirmation steps |
+| 5 | [05-security-review](prompts/05-security-review.md) | Screening: realistic current exposure |
+| 6 | [06-change-guide](prompts/06-change-guide.md) | The repo's handle-with-care doc — non-obvious constraints |
+| 7 | [07-register-debt-item](prompts/07-register-debt-item.md) | Start tracking an item: ID, measurable goal, baseline, issue |
+| 8 | [08-health-check](prompts/08-health-check.md) | The recurring checkup |
+| 9 | [09-remediation-brief](prompts/09-remediation-brief.md) | Turn a tracked item into a sprint plan |
+| 10 | [10-define-metric](prompts/10-define-metric.md) | Track a number of your own |
+| 11 | [11-trend-report](prompts/11-trend-report.md) | The written trend view — is this actually getting better? |
+| 12 | [12-render-html](prompts/12-render-html.md) | Render as self-contained HTML: dashboard, readings, stakeholder brief |
+
+## What it writes
+
+Everything lives in `.codehealth/` in the tracked repo, versioned with the code:
+
+```
+.codehealth/
+  CONTEXT.md         org context: stakes, roadmap, compliance, tooling limits
+  PROFILE.md         what the system is
+  TRACKER.md         config: vitals list + metric definitions
+  REGISTER.md        tracked items + the candidate-decisions ledger
+  metrics.csv        append-only series: timestamp,repo,metric,value,note
+  CHANGE-GUIDE.md    handle-with-care constraints + safe-change protocol
+  baseline/          the first full reading
+  checkups/          each recurring reading
+  remediation/       sprint plan per item
+  html/              rendered views (derived — delete and regenerate freely)
+```
+
+Markdown and CSV are the reference. HTML is output.
+
+## Design principles
+
+These are enforced inside the prompts, not just documented here.
+
+- **Findings are candidates until you register them.** Readings over-produce on purpose; the register is curated. Declining a finding is a recorded action with a "revisit if" trigger, so it doesn't come back every month forever.
+- **A goal is measurable or it doesn't count.** Every criterion carries the exact command that checks it, red-teamed against being satisfied without fixing anything real.
+- **Nothing vanishes silently.** Every tracked item gets an explicit disposition at every checkup. A closed item whose measurement fails again reopens loudly.
+- **Grades don't drift.** Each reading anchors to the previous one and can only move a grade by citing what changed in the code.
+- **Evidence or it didn't happen.** Every finding cites files and paths.
+- **Roadmap-level findings only.** Naming, formatting, and anything an afternoon fixes are explicitly excluded.
+- **Static performance claims are labeled suspected**, each with the cheapest way to confirm it.
+- **The Debt Index is tracked burden, not a health score.** It rises when you register more, and could be driven to zero by registering nothing — so every checkup reports candidate pressure beside it.
+- **Findings describe code, never the people who wrote it.** These artifacts get committed to the repo the team works in.
+
+## Requirements
+
+An AI coding agent with file read/write and shell access — built and tested with [Claude Code](https://claude.com/claude-code), no reason it shouldn't work elsewhere. No installation, no dependencies, no runtime. The prompts are the product.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
