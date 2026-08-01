@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions are tags on thi
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.1.0] — 2026-08-01
+
 ### Added
 - **Prompt 13 — smell audit**: per-area maintainability deep-dive with a trend-safe data model — AREAS.md manifest (immutable area ids), run ids with an idempotency procedure, measurement anchors, state vs. movement, THEMES.md registry for cross-area patterns, and a validation step that is the only path to `systemic`. New `reference/smell-catalog.md` (vocabulary, explicitly not a checklist).
 - **Dashboard maintainability heat map**: rendered from the AREAS manifest so unaudited areas are visible as "not audited," tint scales with validated systemic count.

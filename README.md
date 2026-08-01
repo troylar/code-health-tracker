@@ -26,6 +26,18 @@ Most code-quality tools have the opposite problem: thousands of findings nobody 
 
 They're complementary, not rivals — this kit will happily register "get the static-analyzer criticals to zero" as a tracked item, and a churn tool's hotspots are good candidate evidence. What this kit is, that they aren't, is a *practice you own outright*: the judgment, the register, and every measurement live as plain text in your repo, driven by an agent you already run, with nothing to deploy and nothing to cancel.
 
+## See it on a real repo
+
+The dashboard below is a real render from [devsync](https://github.com/troylar/devsync), whose committed [`.codehealth/`](https://github.com/troylar/devsync/tree/main/.codehealth) is this kit's living example. On its first baseline reading the kit found a **critical, previously unknown gap** — the extraction payload bypassed secret detection ([devsync#103](https://github.com/troylar/devsync/issues/103)) — which was registered with measurable criteria, fixed the same day, tripwire-tested, and is now soaking toward closure under the tracker's own rules. The register, smell inventory, and this dashboard are all in that repo, verifiable.
+
+![Code health dashboard — dark theme](docs/images/ch-dashboard-dark.png)
+
+<details><summary>Light theme</summary>
+
+![Code health dashboard — light theme](docs/images/ch-dashboard-light.png)
+
+</details>
+
 ## How it works
 
 ```
