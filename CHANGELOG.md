@@ -13,6 +13,14 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions are tags on thi
   files for prompts 01/08/13. Makes "these prompts are maintained" a
   checkable claim — a run that misses a plant or flags a decoy fails.
 
+### Added
+- **Development workflow** ported from the Daybreak process: `CLAUDE.md`,
+  `.claude/rules/` (no-change-without-issue · commit-format · eval-requirements ·
+  prompt-size · tone), `.claude/commands/` (`/next` `/start-work` `/senior-review`
+  `/commit` `/submit-pr` `/release` `/new-issue`), and `ROADMAP.md` phases that
+  `/next` groups the queue by. Codex adversarial review is now a documented merge
+  gate rather than an informal habit.
+
 ### Fixed
 - Render spec: `a:visited` must carry the accent color (UA specificity beats
   a plain `a` selector) — found by rendering the devsync dashboard.
