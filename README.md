@@ -60,6 +60,7 @@ Paste a prompt into Claude Code (or any coding agent) at your repo root. Each on
 | 10 | [10-define-metric](prompts/10-define-metric.md) | Track a number of your own |
 | 11 | [11-trend-report](prompts/11-trend-report.md) | The written trend view — is this actually getting better? |
 | 12 | [12-render-html](prompts/12-render-html.md) | Render as self-contained HTML: dashboard, baseline scorecard, checkups, stakeholder brief |
+| 13 | [13-smell-audit](prompts/13-smell-audit.md) | Maintainability deep-dive per area: smell inventory that trends, heat map on the dashboard |
 
 ## What it writes
 

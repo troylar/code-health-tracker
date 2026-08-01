@@ -60,6 +60,10 @@ disk first:
   end to end. Rendering an older checkup from trend fields alone would produce
   a document with its measurement detail, dispositions, and candidates missing.
 - .codehealth/TREND.md if it exists
+- .codehealth/smells/ if it exists — AREAS.md (the area manifest),
+  INVENTORY.md, the latest rollup, and the `smell.*` rows already in
+  metrics.csv. Renders only; absent means the smell sections below are
+  skipped entirely, not shown empty.
 
 ## Absolute rules
 1. **Render only what's on disk.** Never invent a number, a grade, a date, or
@@ -416,9 +420,38 @@ at it, not a condition on rendering it.
 6. **Debt Index over time**: a slightly larger inline SVG line chart, with
    candidate pressure plotted alongside it. Label them clearly — reading them
    as a pair is the point.
-7. **Candidates awaiting decision**, with the date each was first surfaced
+7. **Maintainability heat map** — only when `.codehealth/smells/` exists.
+   **The row set is AREAS.md, status active — every active area appears,
+   whether or not it was ever audited.** Per row, from the latest rollup's
+   table (or computed from INVENTORY.md + metrics.csv by the same rules if
+   no rollup exists yet):
+   area (display name, `title`-attr the area_id) · last run_id · open ·
+   systemic · trend arrow · dominant dimension · sparkline of
+   `smell.open.<area_id>` from metrics.csv.
+   Deterministic rules — two renders of the same state must agree:
+   - counts: open = rows with state `open` (tracked_as_debt and cleared
+     excluded); systemic = open rows with scope `systemic` — validated only,
+     `suspected_cross_area` never counts
+   - never-audited area → row reads "not audited", counts blank, no tint —
+     never a reassuring zero
+   - audited in an earlier cycle only → counts shown, row marked
+     "stale (<last run_id>)" in muted ink
+   - trend: latest vs previous `smell.open.<area_id>` row (latest per day
+     wins, per the kit's CSV rule); no prior row → "first", no arrow
+   - dominant dimension: most open rows; tie → more severity-high; still
+     tied → alphabetical, marked as a tie
+   - tint: scales with the SYSTEMIC count — twenty local smells are texture,
+     three systemic ones are a problem; tinting on the bigger number inverts
+     the signal. Three bins on the caution/bad ramp: 0 = no tint ·
+     1–2 = caution tint · 3+ = bad tint, all within the ≤15%-opacity
+     contrast rule.
+   Each row carries its own run date — areas are audited on different days,
+   so the section has no single honest date. Link the heading to the latest
+   rollup when one exists; otherwise to INVENTORY.md's path as text, not a
+   dead link.
+8. **Candidates awaiting decision**, with the date each was first surfaced
    and its age in checkups.
-8. **Footer**: generated timestamp, and the plain-text note that markdown in
+9. **Footer**: generated timestamp, and the plain-text note that markdown in
    `.codehealth/` is the source of truth and this file is a render of it.
 
 ## Brief layout (.codehealth/html/brief.html)

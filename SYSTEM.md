@@ -102,6 +102,11 @@ The tradeoff you accept in multi-repo mode: the parent `.codehealth/` can't be c
   checkups/
     YYYY-MM-DD.md              # 08 — a full recurring reading
     YYYY-MM-DD-verify-DEBT-NNN.md  # 08 scoped — single-item verification
+  smells/                # 13 — maintainability deep-dive (optional)
+    AREAS.md             #   canonical area manifest: immutable area_ids
+    INVENTORY.md         #   living inventory: stable SM- IDs, state, anchors
+    <run_id>.md          #   one audit report per run (run_id = date-area_id)
+    YYYY-MM-DD-rollup.md #   cross-area synthesis: TH- themes + heat map
   remediation/
     DEBT-NNN-brief.md    # 09 — sprint plan per item
 ```
@@ -144,3 +149,4 @@ Each tracked item gets an issue in whatever tracker CONTEXT.md names (Jira, Line
 | 10 | [10-define-metric](prompts/10-define-metric.md) | Define a custom metric: command, unit, direction, guardrail, first value |
 | 11 | [11-trend-report](prompts/11-trend-report.md) | The trend view across all readings — what's actually improving |
 | 12 | [12-render-html](prompts/12-render-html.md) | Renders the markdown as self-contained HTML: dashboard, baseline scorecard, checkups, stakeholder brief |
+| 13 | [13-smell-audit](prompts/13-smell-audit.md) | Per-area maintainability audit: stable SM- IDs, inventory that trends via metrics.csv, cross-area rollup → dashboard heat map |
