@@ -189,6 +189,10 @@ hierarchy through scale and weight instead of exotic faces:
   4.5:1 against the resulting background, in both themes.
 - Tables inside `overflow-x: auto` need `tabindex="0"` so they can be
   scrolled by keyboard.
+- *Links*: set `a, a:visited { color: var(--accent) }` globally — the plain
+  `a` selector alone loses to the UA's `a:visited` rule on specificity, so
+  visited links silently revert to purple, which is illegible on the dark
+  ground. (Found by rendering, not by reading.)
 - *Status chip*: small caps, hairline border, semantic tint.
 - Tables get hairline row separators, generous cell padding (10px 14px), and
   live inside `overflow-x: auto` containers so the page never scrolls
