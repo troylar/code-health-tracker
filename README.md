@@ -59,7 +59,7 @@ Paste a prompt into Claude Code (or any coding agent) at your repo root. Each on
 | 9 | [09-remediation-brief](prompts/09-remediation-brief.md) | Turn a tracked item into a sprint plan |
 | 10 | [10-define-metric](prompts/10-define-metric.md) | Track a number of your own |
 | 11 | [11-trend-report](prompts/11-trend-report.md) | The written trend view — is this actually getting better? |
-| 12 | [12-render-html](prompts/12-render-html.md) | Render as self-contained HTML: dashboard, readings, stakeholder brief |
+| 12 | [12-render-html](prompts/12-render-html.md) | Render as self-contained HTML: dashboard, baseline scorecard, checkups, stakeholder brief |
 
 ## What it writes
 

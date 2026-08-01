@@ -143,4 +143,4 @@ Each tracked item gets an issue in whatever tracker CONTEXT.md names (Jira, Line
 | 9 | [09-remediation-brief](prompts/09-remediation-brief.md) | Tracked item → sprint plan; closes on its own measurements |
 | 10 | [10-define-metric](prompts/10-define-metric.md) | Define a custom metric: command, unit, direction, guardrail, first value |
 | 11 | [11-trend-report](prompts/11-trend-report.md) | The trend view across all readings — what's actually improving |
-| 12 | [12-render-html](prompts/12-render-html.md) | Renders the markdown as self-contained HTML: dashboard, full readings, stakeholder brief |
+| 12 | [12-render-html](prompts/12-render-html.md) | Renders the markdown as self-contained HTML: dashboard, baseline scorecard, checkups, stakeholder brief |
