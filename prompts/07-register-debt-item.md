@@ -34,6 +34,16 @@ section of .codehealth/REGISTER.md (create the section if missing):
 No ID, no goal, no tracker issue. This is what stops checkups from
 re-proposing it every month forever, so never skip it when I say no.
 
+**If the candidate cites smell-audit finding IDs (SM-…)**, close the loop in
+.codehealth/smells/INVENTORY.md in the same action — this is what prevents
+one condition from being counted twice, once as a smell and once in the
+Debt Index:
+- registered → set that row's state to `tracked_as_debt`, routing to
+  `tracked_as_debt:DEBT-NNN`
+- dismissed → set routing to `rejected` (state unchanged — the smell is
+  still real; we've just decided not to fund it)
+If the inventory update fails, say so — don't register silently without it.
+
 ## 1. Define the item precisely
 - Assign the next free ID (DEBT-NNN, sequential, never reused).
 - One-paragraph statement of the debt with file/path evidence — scoped

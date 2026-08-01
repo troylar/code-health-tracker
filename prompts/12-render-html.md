@@ -12,7 +12,7 @@ Four targets, different jobs:
 
 Scorecard and checkup share one layout and one visual treatment — they're the same kind of document reporting different readings. They're specified together under *Reading layout*, with the sections that differ called out.
 
-**The baseline scorecard never expires.** Once checkups exist it stops being the *latest* reading, but it remains the only document holding the reasoning behind each grade, the suggested metrics, and the handle-with-care constraints — and reasoning is what makes a grade defensible six months later when someone asks why. Render it every time.
+**The baseline scorecard never expires.** Once checkups exist it stops being the *latest* reading, but it remains the only document holding the reasoning behind each grade, the suggested metrics, and the handle-with-care constraints — and reasoning is what makes a grade defensible six months later when someone asks why. Every `Output: all` run includes it; a standalone target (`checkup`, `brief`, `dashboard`) renders only what was asked and leaves the existing scorecard render untouched.
 
 All renders land in `.codehealth/html/` — one folder of derived files you can delete and regenerate at will.
 
@@ -35,9 +35,14 @@ All renders land in `.codehealth/html/` — one folder of derived files you can 
                              the scorecard for it, since the two answer
                              different questions.]
 
-**Before finishing, check for unrendered readings.** List the full checkups in
-`.codehealth/checkups/` against the HTML in `.codehealth/html/`, and report any
-checkup with no render, or whose render is older than its markdown. Don't
+**Before finishing, check for unrendered readings.** Every render you write
+embeds its source provenance in the footer (the source file's path and its
+git commit, or a content hash when not committed). List the full checkups in
+`.codehealth/checkups/` against the HTML in `.codehealth/html/`, and report
+any checkup with no render, or whose render's embedded provenance no longer
+matches the markdown — file modification times don't survive checkouts and
+copies, so never use them for this. A render with no provenance embedded is
+reported as stale by definition. Don't
 render them unasked — a long backfill should be a choice — but never leave them
 invisible. A reading that exists only as markdown because nobody happened to
 render it that month is the same failure as the one the scorecard target was
@@ -250,13 +255,14 @@ undifferentiated wall of prose:
   level gets a tint. Inline elements — grade pills, status chips, severity
   chips — remain tinted as the components above specify; the point is that a
   tinted region the width of the text column should mean exactly one thing.
-- *Anchors*: every finding or candidate, and every top-level section, gets an
-  `id` (`#finding-3`, `#vitals`, `#handle-with-care`). Prefer a durable source
-  ID when one exists — a registered item's register ID never changes, so use it
-  (`#CH-014`). Baseline findings are candidates with no ID yet, so fall back to
-  a slug of the title, and use rank only as display text: rank is derived from
-  order and re-ranks between readings, so an `id` built from it points at a
-  different finding next month.
+- *Anchors*: every finding or candidate, and every top-level section, gets a
+  lowercase `id`. One scheme, no alternatives: a registered item uses its
+  register ID (`#debt-014` — that ID never changes); an unregistered finding
+  uses a deterministic slug of its title (lowercase, hyphens, `-2` suffix on
+  collision). Rank is display text ONLY — never part of an `id`, because rank
+  is derived from order and re-ranks between readings, so an id built from it
+  points at a different finding next month. Section ids are fixed slugs
+  (`#vitals`, `#handle-with-care`).
   Be honest about the guarantee this buys: a pasted link keeps working as long
   as the item's ID or title is unchanged, and links resolve within one reading —
   each reading is its own file, so a link into the March checkup will always
@@ -434,10 +440,17 @@ at it, not a condition on rendering it.
      `suspected_cross_area` never counts
    - never-audited area → row reads "not audited", counts blank, no tint —
      never a reassuring zero
-   - audited in an earlier cycle only → counts shown, row marked
-     "stale (<last run_id>)" in muted ink
-   - trend: latest vs previous `smell.open.<area_id>` row (latest per day
-     wins, per the kit's CSV rule); no prior row → "first", no arrow
+   - staleness comes from the rollup's cycle manifest: an area absent from
+     the latest cycle renders its counts marked "stale (<last run_id>)" in
+     muted ink. With NO rollup on disk there is no cycle to be stale
+     against — the fallback shows each row's last run_id and applies no
+     stale label at all (a label the renderer can't verify is decoration
+     pretending to be data)
+   - trend: the latest daily value of `smell.open.<area_id>` vs the previous
+     calendar day having a value (latest row per day wins, per the kit's CSV
+     rule); no prior day → "first", no arrow. Same rule, verbatim, as the
+     rollup's trend column — two artifacts computing arrows differently from
+     the same CSV is the bug this sentence exists to prevent
    - dominant dimension: most open rows; tie → more severity-high; still
      tied → alphabetical, marked as a tie
    - tint: scales with the SYSTEMIC count — twenty local smells are texture,

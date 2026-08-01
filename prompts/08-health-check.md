@@ -113,7 +113,13 @@ fresh-eyes pass over the critical paths.
 
 ## Part 4 — Vitals and Debt Index
 - Grade the vitals list from TRACKER.md if it defines one; otherwise the
-  default ten from the baseline scorecard. Multi-repo: honor the
+  default ten from the baseline scorecard.
+- If .codehealth/smells/INVENTORY.md exists, cite its movement (shrunk /
+  grown / cleared counts since the last reading) as EVIDENCE when grading
+  *Architecture & coupling* and *Change velocity friction*. Evidence, not
+  arithmetic: smell counts never mechanically set a grade — the vital
+  remains your judgment, anchored to the prior grade, moved only by citing
+  what changed. Multi-repo: honor the
   system-wide/per-repo split TRACKER.md records — grade platform-wide
   dimensions once, and only the split ones per repo. Don't expand the matrix
   on your own; if a dimension has clearly diverged between repos and should

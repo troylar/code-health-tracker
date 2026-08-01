@@ -16,8 +16,10 @@
 - Read first, all of these:
   - .codehealth/smells/AREAS.md — the area manifest
   - .codehealth/smells/INVENTORY.md — the living inventory
-  - the PREVIOUS report for this area (last .codehealth/smells/*-<area_id>.md)
-    — required for re-measurement; the inventory row alone is not enough
+  - the PREVIOUS report for this area — the report whose run_id is the
+    latest for this area_id, INCLUDING same-day -b/-c rerun suffixes (take
+    it from the inventory's `last run_id` column, not from a filename glob).
+    Required for re-measurement; the inventory row alone is not enough
     context to re-find a finding
   - .codehealth/REGISTER.md — including the candidate-decisions ledger, so
     you never re-propose something already accepted or rejected
@@ -26,24 +28,38 @@
 ## Data model — read before auditing
 
 **Areas.** .codehealth/smells/AREAS.md is the canonical registry:
-one row per area — immutable `area_id` (short slug, never renamed) · display
-name · current paths · aliases · status (active/retired) · notes on any
-split/merge. Every ID, metric, and report name uses the area_id, never a
-path or display name — paths move, area_ids don't. If the code under an
-area moves or the area splits: findings KEEP their IDs and area_id
-(provenance), the new arrangement is recorded in AREAS.md notes, and the
-affected metric series gets a `discontinuity` note on its next row. Never
-rewrite historical CSV rows to match new boundaries.
+one row per area — immutable `area_id` (short slug, never reissued) ·
+display name · **repo** (which repository this area lives in; single-repo
+trackers write the repo name once and move on) · current paths · aliases ·
+status (active/retired) · notes on any split/merge. Every ID, metric, and
+report name uses the area_id, never a path or display name — paths move,
+area_ids don't.
+When an area SPLITS or code MOVES: each affected finding's ID keeps its
+original prefix forever (the prefix is provenance, not location), but its
+inventory `area_id` column is updated to the area that now contains the
+code, with a note. A retired area may not keep open findings — re-home
+every one before retiring it, or its work silently drops out of every
+heat map and re-measurement. The affected metric series gets a
+`discontinuity` note on its next row; never rewrite historical CSV rows to
+match new boundaries.
 Creating AREAS.md (first run only): derive areas from PROFILE.md's map —
 services, major packages, domain boundaries. Aim for areas an LLM can read
 end-to-end; record anything you excluded (generated/vendored/migrations).
 
 **Runs.** Every audit gets a run_id: `<YYYY-MM-DD>-<area_id>` (append `-b`,
 `-c` for same-day re-runs). The report file is named by run_id. Metric rows
-carry `run_id=<id>` in the note column. A completed run's metrics are never
-appended twice — if a run is redone, the new run's report states which
-run_id it supersedes, and the trend uses latest-per-day as the kit already
-defines.
+carry `run_id=<id>` in the note column. Idempotency is a procedure, not a
+promise — follow it exactly:
+1. Preflight: search the report folder, INVENTORY.md's `last run_id`
+   column, and metrics.csv notes for today's candidate run_id.
+2. Found and complete (report + inventory + metrics all present) → this
+   run already happened; take the next suffix (`-b`, `-c`) if you're
+   deliberately re-running, otherwise stop.
+3. Found but partial (interrupted run) → resume it: fill in only what's
+   missing, never append a metric row whose run_id already exists.
+4. Write order, always: report first, INVENTORY.md second, metrics.csv
+   last — so a crash leaves explanation without numbers, never numbers
+   without explanation.
 
 **Findings.** ID: `SM-<area_id>-NNN` — assigned once, never renumbered,
 never reused; cleared findings keep their row forever. Every finding
@@ -56,14 +72,19 @@ invent numeric precision that isn't there.
 **State** (exactly one): open · cleared · tracked_as_debt (promoted; the
 DEBT-NNN lives in the routing column).
 **Movement** (observed this run): new · unchanged · shrunk · grown ·
-reopened · cleared.
+reopened · cleared · **unverified** — you could not relocate or re-measure
+the finding this run. Unverified is NOT cleared: the row keeps its previous
+state and value untouched. Absence of evidence never improves a metric;
+clearing requires positively confirming the smell is gone (or its
+verification condition met).
 
 **INVENTORY.md** — one row per finding, updated every run, rows never
-deleted: ID · area_id · title · dimension · severity · scope · state ·
-movement (last run) · measure (anchor + unit) · current · previous ·
-first seen · last run_id · routing (none / candidate / rejected /
-tracked_as_debt:DEBT-NNN) · ever_cleared (yes/no — sticky once set, so
-cumulative-cleared survives a reopen).
+deleted: ID · area_id (current — see split rule above) · title · dimension ·
+severity · confidence · effort · scope · state · movement (last run) ·
+measure (anchor + unit) · current · previous · first seen · last run_id ·
+routing (none / candidate / rejected / tracked_as_debt:DEBT-NNN) ·
+ever_cleared (yes/no — sticky once set, so cumulative-cleared survives a
+reopen).
 
 **Classification rubrics** — dashboards count these, so they cannot drift
 with wording:
@@ -97,8 +118,10 @@ you can't back are worse than admitted gaps.
 1. Re-measure EVERY inventory row for this area_id, using the previous
    report to relocate each finding. Record movement + current value per
    its anchor. Half-fixed = state open, movement shrunk, value updated.
-   A finding you cannot relocate after honest effort: movement cleared,
-   with a note saying why you believe it's gone.
+   A finding you cannot relocate: movement **unverified**, previous state
+   and value preserved, with a note on what you tried. If you positively
+   confirmed it's gone (the anchor measures zero, or the verification
+   condition holds), THAT is movement cleared — the difference is evidence.
 2. Map the area: entry points, boundaries, persistence, external calls,
    test layout. Read representative end-to-end paths — not filenames,
    line counts, or grep alone.
@@ -138,13 +161,16 @@ you can't back are worse than admitted gaps.
    evidence.
 2. INVENTORY.md — update every touched row, append new rows, delete
    nothing.
-3. Append to .codehealth/metrics.csv — repo column stays THE REPO exactly
-   as the rest of the kit uses it; the metric name carries the area;
-   note carries run_id. One row per metric per run:
+3. Append to .codehealth/metrics.csv — repo column carries the area's
+   `repo` from AREAS.md, exactly as the rest of the kit uses that column;
+   the metric name carries the area; note carries run_id. One row per
+   metric per run:
    - smell.open.<area_id> — count of rows with state=open for this area
    - smell.systemic.<area_id> — state=open AND scope=systemic (validated
      only; suspected_cross_area does not count)
-   - smell.cleared.<area_id> — count of rows with ever_cleared=yes
+   - smell.ever_cleared.<area_id> — count of rows with ever_cleared=yes.
+     Named for what it is: a cumulative event count that can overlap open
+     rows after a reopen — it is NOT "currently cleared."
    (No other smell metrics. A "hotspot" is prose in the report, not a
    number — it has no stable definition to trend.)
 
@@ -152,10 +178,13 @@ you can't back are worse than admitted gaps.
 - Read REGISTER.md's candidate ledger first. Findings with routing
   candidate/rejected/tracked_as_debt are NOT re-proposed.
 - Systemic (validated) or subsystem findings worth roadmap time → list as
-  REGISTER CANDIDATES, each citing its SM ID(s), one-line case. 07 decides;
-  this prompt never writes to REGISTER.md. When 07 later accepts one, it
-  sets the SM row to tracked_as_debt:DEBT-NNN — those rows drop out of
-  smell.open (no double-counting against the Debt Index).
+  REGISTER CANDIDATES, each citing its SM ID(s), one-line case. **Proposing
+  and recording are one transaction**: set the inventory row's routing to
+  `candidate` BEFORE emitting it in your report — an emitted-but-unrecorded
+  candidate gets re-proposed forever. 07 decides; this prompt never writes
+  to REGISTER.md. Prompt 07's promotion step then sets accepted rows to
+  tracked_as_debt:DEBT-NNN (dropping them from smell.open — no
+  double-counting against the Debt Index) and dismissed rows to rejected.
 - Quick wins: up to 5, advisory only, each tied to an SM ID — they live in
   the inventory like any finding, so they're re-measured, not forgotten.
 
@@ -171,15 +200,23 @@ Reads reports, not code — so it **synthesizes; it does not classify.** A patte
 ## Input (fill in)
 - Cycle manifest: the EXACT report files in this cycle, listed by run_id
   [never a glob — a glob picks up prior roll-ups and stray re-runs]
-- Read: those reports + INVENTORY.md + AREAS.md
+- Read: those reports + INVENTORY.md + AREAS.md +
+  **.codehealth/smells/THEMES.md** — the theme registry (create if
+  missing): theme_id (TH-NNN, never reissued) · title · member SM IDs ·
+  status (suspected / validated / refuted) · first seen · last reviewed ·
+  validation run. This file is why TH-NNN survives between roll-ups and
+  why a refuted theme stays refuted — a roll-up that doesn't read it
+  re-invents and re-numbers everything each cycle.
 
-Write .codehealth/smells/<date>-rollup.md:
-1. Suspected cross-area patterns — same smell in 2+ areas. Each gets a
-   stable theme ID (TH-NNN, never renumbered), its member SM IDs, the
-   evidence already recorded, and the flag needs_code_validation. Do NOT
-   mark anything systemic here, do NOT edit INVENTORY.md — similar symptoms
-   in two reports can have independent causes, and this pass hasn't read
-   the code.
+Write .codehealth/smells/<date>-rollup.md and update THEMES.md:
+1. Suspected cross-area patterns — same smell in 2+ areas. Check THEMES.md
+   first: an existing theme keeps its TH-NNN (update members/last-reviewed);
+   a status=refuted theme is NOT re-raised unless new member findings
+   appeared since its refutation, and the roll-up must say so. New patterns
+   get the next TH-NNN, status suspected, flag needs_code_validation. Do NOT
+   mark anything systemic here, do NOT edit finding scopes in INVENTORY.md —
+   similar symptoms in two reports can have independent causes, and this
+   pass hasn't read the code.
 2. Change-amplification hypotheses — concepts whose one-change footprint
    appears to span areas, citing only evidence present in the reports.
 3. Heat map table, one row per ACTIVE area in AREAS.md (this is why the
@@ -189,22 +226,34 @@ Write .codehealth/smells/<date>-rollup.md:
    - not yet audited → the row says "not audited", counts blank
    - audited in a previous cycle but not this one → counts shown, marked
      "stale (<last run_id>)"
-   - trend = smell.open.<area_id> latest vs previous run (no prior → "first")
+   - trend = the latest daily value of smell.open.<area_id> vs the previous
+     calendar day having a value (no prior day → "first") — the same rule,
+     verbatim, that the dashboard render uses
    - dominant dimension = most rows among state=open; tie → the one with
      more severity=high; still tied → alphabetical, noted as a tie
 4. Ranked cross-area themes — ranked ONLY by fields the reports actually
    carry (severity, scope, movement). Do not rank by change frequency
    unless every member finding recorded churn evidence.
-Append smell.open.total / smell.systemic.total / smell.cleared.total to
-metrics.csv (sums across areas; repo column = the repo, note = cycle date).
+Append smell.open.total / smell.systemic.total / smell.ever_cleared.total
+to metrics.csv — sums across areas, one row per repo (repo column = that
+repo, per AREAS.md's repo field), note = cycle date. Single-repo trackers
+produce exactly one row per metric.
 
 ## Validation step (separate, code-aware — the only path to "systemic")
 For each TH-NNN worth pursuing: open the actual code of the member
-findings, confirm or refute the shared root cause, then (a) update the
-member SM rows' scope to systemic with a note citing the theme and this
-validation run, and (b) only then propose the theme as a register
-candidate. Refuted themes stay in the roll-up marked refuted — that
-record is what stops the next roll-up from re-raising them.
+findings and confirm or refute the shared root cause. Then propagate the
+verdict everywhere it's consumed, in this order:
+1. THEMES.md — status validated (or refuted), validation run recorded.
+2. Confirmed only: member SM rows' scope → systemic, note citing the theme
+   and this validation run.
+3. Confirmed only: append corrected smell.systemic.<area_id> rows to
+   metrics.csv for every affected area (note = validation run), so the
+   metric history reflects the reclassification.
+4. Note in the roll-up that its heat-map systemic counts predate this
+   validation — or regenerate the roll-up table. The dashboard renders
+   whatever is newest; leaving a stale roll-up as the latest artifact
+   makes the heat map lie.
+Only after 1–3 may the theme be proposed as a register candidate.
 ```
 
 Downstream: [12-render-html](12-render-html.md) renders the heat map from the latest rollup + AREAS.md and trends the `smell.*` metrics; [08-health-check](08-health-check.md) cites inventory movement as evidence when re-grading the two vitals this audit serves.

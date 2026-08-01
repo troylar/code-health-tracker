@@ -4,7 +4,7 @@
 
 Establish a profile, take a baseline reading, set measurable goals for the things you decide to work on, then check in on a schedule and watch the trend. It works like a personal health tracker, not like an audit — that distinction is the whole point.
 
-No server. No SaaS. No new subscription. **No new data flow**: the tracker is a set of prompts run by the coding agent your team already trusts with the codebase — it adds no service, no upload, and no third party beyond the model provider you're already using. Its entire state is markdown and CSV committed next to your code.
+No tracker server, no hosted database, no separate tracker subscription (your coding agent's own charges and plan limits still apply). **No new data flow**: the tracker is a set of prompts run by the coding agent your team already trusts with the codebase — it adds no service, no upload, and no third party beyond the model provider you're already using. Its entire state is markdown and CSV under `.codehealth/`, designed to be versioned next to your code — review it before committing, especially in a public repo: readings can contain security-relevant detail.
 
 ## The problem this solves
 
@@ -12,19 +12,19 @@ Ask an AI agent to "find the tech debt in this codebase" and you get a good repo
 
 That's an audit: point-in-time, non-deterministic, and impossible to trend. What you actually want is a register — a curated list where every item has a stable ID and a definition of done you can measure with an exact command, so a session six months from now measures the identical thing and the movement between readings means something.
 
-Most code-quality tools have the opposite problem: 4,000 findings nobody reads. This system is built to produce **ten findings you'll actually fund** — and then hold you and them accountable, monthly.
+Most code-quality tools have the opposite problem: thousands of findings nobody reads. This system is built to produce **a short, ranked set you can actually decide to fund** — and then re-measure, on whatever cadence you choose.
 
 ## How it compares
 
-| | Static analyzers (Sonar, etc.) | Churn analytics (CodeScene, etc.) | This |
+| | Static analyzers | Churn analytics | This kit |
 |---|---|---|---|
-| Signal | rule matches | commit patterns | an LLM reading your code like a senior engineer |
-| Infrastructure | server or SaaS | SaaS | none — markdown in your repo |
-| Your code leaves the repo | often | yes | never |
-| Output | issue lists | hotspot maps | a curated register, vitals, trend, and verdicts |
-| Additional cost | license | license | the agent subscription you already have |
+| Primary signal | rule matches | commit patterns + code metrics | an LLM reading your code like a senior engineer |
+| Runs on | a server or service you deploy or buy (free tiers exist) | a service you deploy or buy (free for OSS) | prompts + the coding agent you already use |
+| New data flow | depends on deployment | depends on deployment | none beyond your existing agent |
+| Output | issue lists | hotspot maps, goals | a curated register, vitals, trend, and verdicts |
+| State lives | its database | its database | markdown and CSV in your repo |
 
-They're complementary — this kit will happily register "get the Sonar criticals to zero" as a tracked item. What it replaces is the *program*: deciding what matters, measuring it the same way every month, and knowing whether things are actually getting better.
+They're complementary, not rivals — this kit will happily register "get the static-analyzer criticals to zero" as a tracked item, and a churn tool's hotspots are good candidate evidence. What this kit is, that they aren't, is a *practice you own outright*: the judgment, the register, and every measurement live as plain text in your repo, driven by an agent you already run, with nothing to deploy and nothing to cancel.
 
 ## How it works
 
