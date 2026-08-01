@@ -82,7 +82,10 @@ verification condition met).
 deleted: ID · area_id (current — see split rule above) · title · dimension ·
 severity · confidence · effort · scope · state · movement (last run) ·
 measure (anchor + unit) · current · previous · first seen · last run_id ·
-routing (none / candidate / rejected / tracked_as_debt:DEBT-NNN) ·
+routing (none / candidate / rejected / tracked_as_debt:DEBT-NNN /
+tracked_externally:<ref> — the finding is already owned by an existing
+roadmap or issue-tracker item; record the ref so it still trends without
+double-tracking, and never re-propose it as a candidate) ·
 ever_cleared (yes/no — sticky once set, so cumulative-cleared survives a
 reopen).
 
