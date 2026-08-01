@@ -1,14 +1,30 @@
 # Code Health Tracker
 
-A health tracker for a codebase, built as a set of prompts. Establish a profile, take a baseline reading, set measurable goals for the things you decide to work on, then check in on a schedule and watch the trend.
+**A health tracker for your codebase — runs on the AI coding agent you already pay for.**
 
-It works like a personal health tracker, not like an audit. That distinction is the whole point.
+Establish a profile, take a baseline reading, set measurable goals for the things you decide to work on, then check in on a schedule and watch the trend. It works like a personal health tracker, not like an audit — that distinction is the whole point.
+
+No server. No SaaS. No new subscription. **No new data flow**: the tracker is a set of prompts run by the coding agent your team already trusts with the codebase — it adds no service, no upload, and no third party beyond the model provider you're already using. Its entire state is markdown and CSV committed next to your code.
 
 ## The problem this solves
 
 Ask an AI agent to "find the tech debt in this codebase" and you get a good report. Ask again next month and you get a *different* good report — it finds A and B this time, A and C the next, and B quietly disappears with nobody deciding it was fixed or unimportant.
 
 That's an audit: point-in-time, non-deterministic, and impossible to trend. What you actually want is a register — a curated list where every item has a stable ID and a definition of done you can measure with an exact command, so a session six months from now measures the identical thing and the movement between readings means something.
+
+Most code-quality tools have the opposite problem: 4,000 findings nobody reads. This system is built to produce **ten findings you'll actually fund** — and then hold you and them accountable, monthly.
+
+## How it compares
+
+| | Static analyzers (Sonar, etc.) | Churn analytics (CodeScene, etc.) | This |
+|---|---|---|---|
+| Signal | rule matches | commit patterns | an LLM reading your code like a senior engineer |
+| Infrastructure | server or SaaS | SaaS | none — markdown in your repo |
+| Your code leaves the repo | often | yes | never |
+| Output | issue lists | hotspot maps | a curated register, vitals, trend, and verdicts |
+| Additional cost | license | license | the agent subscription you already have |
+
+They're complementary — this kit will happily register "get the Sonar criticals to zero" as a tracked item. What it replaces is the *program*: deciding what matters, measuring it the same way every month, and knowing whether things are actually getting better.
 
 ## How it works
 
@@ -34,7 +50,7 @@ See [SYSTEM.md](SYSTEM.md) for the full architecture — lifecycles, the Debt In
 
 ## Quick start
 
-Paste a prompt into Claude Code (or any coding agent) at your repo root. Each one is self-contained and writes its output to a fixed path under `.codehealth/`, so later prompts find what they need on disk — no copy-pasting between runs.
+**One session to your first baseline scorecard** — a few minutes of your attention for the context interview, then the agent reads the codebase and writes the reading (allow it real time on a large repo; it's reading your code, not pattern-matching it). Paste a prompt into Claude Code (or any coding agent) at your repo root. Each one is self-contained and writes its output to a fixed path under `.codehealth/`, so later prompts find what they need on disk — no copy-pasting between runs.
 
 1. **[PRE-context](prompts/PRE-context.md)** — interviews you for what the code can't tell you (business stakes, what debt competes against, compliance scope, tooling constraints) and writes `CONTEXT.md`. Every other prompt reads it. This is what removes fill-in-the-blank blocks from the rest of the kit.
 2. **[00-system-profile](prompts/00-system-profile.md)** — reads the code and records what's being tracked.
