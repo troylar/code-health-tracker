@@ -6,7 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com). Versions are tags on thi
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- **First eval fixture** (`eval/fixtures/minimal-py`): a ~160-line billing
+  service with four planted defects and three planted decoys, a MANIFEST
+  answer key, a seeded `.codehealth/` for checkup evals, and expectation
+  files for prompts 01/08/13. Makes "these prompts are maintained" a
+  checkable claim — a run that misses a plant or flags a decoy fails.
+
+### Fixed
+- Render spec: `a:visited` must carry the accent color (UA specificity beats
+  a plain `a` selector) — found by rendering the devsync dashboard.
 
 ## [0.1.0] — 2026-08-01
 

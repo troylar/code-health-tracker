@@ -2,7 +2,7 @@
 
 Prompts regress silently: a model update or a prompt edit can degrade output with no failing test to say so. This directory is the kit's answer — fixtures with known defects, and shape-assertions on what each prompt writes.
 
-**Status: skeleton.** The structure below is the contract; fixtures land incrementally.
+**Status: first fixture landed** (`minimal-py`). The structure below is the contract; more fixtures (other languages, a multi-repo case) land incrementally.
 
 ## How it works
 
