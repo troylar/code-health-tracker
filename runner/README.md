@@ -1,15 +1,42 @@
-# Runner
+# codehealth
 
-Runs a kit prompt against any OpenAI-compatible endpoint. Standard library only — no `pip install`, because in the environments this exists for that's an approval cycle.
+One command, not one per prompt. Runs against any OpenAI-compatible endpoint. Standard library only — no `pip install`, because in the environments this exists for that's an approval cycle.
 
 ```bash
 export CODEHEALTH_API_KEY=...
-python3 runner/codehealth_run.py prompts/01-health-scorecard.md \
-  --repo /work/payments-api \
-  --tracker-dir /work/assessments/payments-api \
-  --base-url https://gateway.internal/v1 \
-  --model gpt-4o
+
+codehealth assess  --repo /work/payments-api     # context → profile → scorecard → change guide
+codehealth checkup                               # recurring reading + trend
+codehealth render --target scorecard             # HTML from what's on disk
+codehealth run prompts/13-smell-audit.md         # any single prompt
 ```
+
+Set the endpoint once in `.codehealth.ini` (tracker dir or `~`) instead of passing flags:
+
+```ini
+[codehealth]
+tracker-dir = /work/assessments/payments-api
+base-url    = https://gateway.internal/v1
+model       = gpt-4o
+; judgment-heavy steps deserve the better model; mapping is cheap
+model.01-health-scorecard = gpt-4o
+model.00-system-profile   = gpt-4o-mini
+```
+
+Then it's just `codehealth assess --repo /work/payments-api`.
+
+## Pipelines
+
+| Command | Steps |
+|---|---|
+| `assess` | `PRE-context` (interactive) → `00` profile → `01` scorecard → `06` change guide. `--screenings` inserts security, observability, performance. |
+| `checkup` | `08` checkup → `11` trend. Schedule-safe. |
+| `render` | `12`, defaulting to `scorecard`. |
+| `run` | any single prompt. |
+
+**Each step is its own model conversation.** State chains through files in the tracker directory, never through a growing transcript — which is what keeps the kit inside a 128K window on a real codebase. Chaining them in one conversation would spend the window on transcript instead of code.
+
+**Steps whose output already exists are skipped.** Interrupt an assess after the profile and re-run it; it picks up at the scorecard. `--force` redoes everything.
 
 ## Why use it when you already have a coding agent
 
