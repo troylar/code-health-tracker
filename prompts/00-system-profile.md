@@ -32,11 +32,10 @@ manifest is what proves it is this one.
 reported as unknown, never as an empty or zero result — absence of evidence
 must never read as a clean finding.
 
-Before anything else, read .codehealth/CONTEXT.md if it exists — it carries
-the business stakes, the critical flows in business terms, and the sibling
-repos, which make this map far more useful. If it's missing, proceed anyway
-and note in your open questions that running [PRE-context](PRE-context.md) would sharpen
-everything downstream.
+Read .codehealth/CONTEXT.md — it carries the business stakes, the critical
+flows in business terms, and the sibling repos. It is **required**, not
+optional: it holds the manifest validated above. If it is missing, stop (see
+the validation rule) — do not proceed and do not create one here.
 
 Build the system profile for this codebase's health tracker: what this
 system is, how it's put together, and where its critical paths run. This is

@@ -44,6 +44,25 @@ Use this when committing generated assessments into the source tree isn't approp
 
 **Set it on every prompt in the run.** Each prompt is pasted standalone and defaults to `.codehealth/` inside the assessed repo, so omitting it once writes there — silently, which is exactly what an external root exists to prevent. Downstream prompts now stop and ask when they find no profile or context where they expect one, but that guard only catches the case where you set it earlier and dropped it later.
 
+## What the external-tracker guard does and doesn't cover
+
+`PRE-context` will not write anything until you explicitly answer whether the tracker may write
+inside the assessed repository. Silence or ambiguity is treated as **no**. It resolves both roots
+to canonical physical paths before comparing, so a symlink that looks external but points into
+the repository is rejected. Downstream prompts validate the manifest and stop rather than
+creating a tracker of their own.
+
+Not yet hardened, and worth knowing before a first run:
+
+- **Repository identity uses the git remote**, which is ambiguous when a repo has several
+  remotes, and identical for two different checkouts of the same remote. If you assess two
+  clones of one repository, use distinct tracker directories and check you passed the right one.
+- **Sharing one tracker directory across repositories** is detected only via the manifest. Keep
+  one tracker per assessed repo.
+
+Both matter for multi-client or multi-checkout use. For a single operator assessing one repo at
+a time with a dedicated tracker directory, the guard holds.
+
 ## Getting a good read rather than a generic one
 
 **Fill in `PRE-context` properly.** It's the highest-leverage ten minutes in the process. It's what tunes "is this debt worth fixing" to your actual roadmap rather than a generic bar, and it's where you record what tooling exists — which stops later prompts from proposing commands that can't run in your environment.

@@ -17,9 +17,14 @@ and writes alike. The tracker writes nowhere else.
 
 **You are the initializer — establish the tracker root before anything else.**
 
-1. Resolve the assessed repository root and TRACKER_DIR to **absolute** paths,
-   and use those for every read and write. A relative root re-resolves if the
-   working directory changes, so the same text can mean different directories.
+1. Resolve the assessed repository root and TRACKER_DIR to **canonical
+   physical** paths — follow symlinks (`realpath`, or `readlink -f`); an
+   absolute path is not necessarily a real one. `/tmp/assess` can be a symlink
+   into `/work/repo/.codehealth`, which looks external as text and lands
+   inside the repository on disk. If the tracker directory doesn't exist yet,
+   canonicalize its nearest existing parent and append the rest. Compare by
+   path components, never by string prefix, and if resolution is uncertain,
+   stop without writing.
 2. **Write nothing until I have explicitly answered this:** may the tracker
    write inside the assessed repository — yes or no? Ask, and stop. Do not
    proceed on silence, on an ambiguous reply, or on an assumption from
@@ -44,6 +49,13 @@ assessment_id:  <YYYY-MM-DD-HHMM>
 tracker_root:   <absolute path>
 external_only:  yes | no
 ```
+
+**Before writing, inspect TRACKER_DIR.** Empty → initialize it. Contains a
+manifest for this same repository → continue. Contains a manifest for a
+*different* repository, or artifacts with no manifest → stop and ask; an
+external tracker directory may already belong to another repo or client, and
+replacing its manifest while leaving its old reports in place produces one
+tracker holding two systems' findings.
 
 Every later prompt validates this before touching anything. Getting it wrong
 here is unrecoverable downstream — no other prompt can tell which repository
@@ -155,4 +167,4 @@ tracker ranks things, and anything I said that you think is worth
 double-checking with someone else.
 ```
 
-Every prompt in this kit reads `.codehealth/CONTEXT.md` when it exists, so you fill this in once and never paste context again. If it's missing, the prompts still run — they just ask you for the couple of things they specifically need.
+Every prompt in this kit reads `.codehealth/CONTEXT.md`, so you fill this in once and never paste context again. It is **required**: it carries the tracker manifest every later prompt validates before writing. Without it they stop rather than guessing a tracker root — which is what keeps an external tracker actually external.
