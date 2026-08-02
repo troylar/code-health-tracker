@@ -25,8 +25,8 @@ Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefi
 replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
 and writes alike. The tracker writes nowhere else.
 
-**Stop if the tracker root looks wrong.** If `.codehealth/PROFILE.md` and
-`.codehealth/CONTEXT.md` are both absent, do NOT quietly proceed and create a
+**Stop if the tracker root looks wrong.** If EITHER `.codehealth/PROFILE.md` or
+`.codehealth/CONTEXT.md` is absent where you expected it, do NOT quietly proceed and create a
 new tracker here — ask whether TRACKER_DIR was omitted. A prompt pasted
 without it defaults to the assessed repo, which is exactly what an external
 tracker root exists to prevent, and the failure is silent. Proceed only on a

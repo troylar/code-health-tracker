@@ -11,8 +11,8 @@ Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefi
 replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
 and writes alike. The tracker writes nowhere else.
 
-**Stop if the tracker root looks wrong.** If `.codehealth/PROFILE.md` and
-`.codehealth/CONTEXT.md` are both absent, do NOT quietly proceed and create a
+**Stop if the tracker root looks wrong.** If EITHER `.codehealth/PROFILE.md` or
+`.codehealth/CONTEXT.md` is absent where you expected it, do NOT quietly proceed and create a
 new tracker here — ask whether TRACKER_DIR was omitted. A prompt pasted
 without it defaults to the assessed repo, which is exactly what an external
 tracker root exists to prevent, and the failure is silent. Proceed only on a
@@ -81,9 +81,9 @@ it out.
    last 12 months (`git log --since="12 months ago" --name-only`). Debt in
    high-churn code outranks identical debt in dormant code — use this in
    your ranking. **Verify the history is complete first**: a shallow clone
-   (`git rev-parse --is-shallow-repository` → true) or a repo whose first
-   commit is inside the window returns partial churn that looks like
-   dormancy. If the command fails or the history is incomplete, record churn
+   (`git rev-parse --is-shallow-repository` → true) returns partial churn that
+   looks like dormancy. A repo simply younger than the window is NOT
+   incomplete — say the history is short and use all of it. If the command fails or the history is incomplete, record churn
    as **unknown** and rank without it — never let missing history
    deprioritise code, which would be absence of evidence improving a score. Multi-repo: run this inside each repo separately — a parent
    directory has no git history of its own.
@@ -167,8 +167,9 @@ EXCLUDE rule — cheap AND high-leverage only.
 ### Suggested metrics
 You've just read this whole codebase, so you know what's cheaply measurable
 here. Propose 3–5 numbers worth tracking continuously — repo-appropriate,
-not generic (name the actual tool available in THIS stack), each with the
-command you'd use, its direction, and the decision it would inform.
+not generic (name the actual tool available in THIS stack). For each, give
+the tool and what it would count, its direction, and the decision it would
+inform — **not a written-out shell command.**
 
 **Command safety applies to suggestions too.** A suggested command must fail
 closed: if the tool errors, the command must NOT emit a number. Never propose

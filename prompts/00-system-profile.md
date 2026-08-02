@@ -11,6 +11,15 @@ Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefi
 replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
 and writes alike. The tracker writes nowhere else.
 
+**Stop if the tracker root looks wrong.** If `.codehealth/CONTEXT.md` is absent
+where you expected it, ask whether TRACKER_DIR was omitted before writing
+anything. A prompt pasted without it defaults to the assessed repo — which is
+exactly what an external root exists to prevent, and the failure is silent.
+
+**Check every command's exit status.** A `git` invocation that fails must be
+reported as unknown, never as an empty or zero result — absence of evidence
+must never read as a clean finding.
+
 Before anything else, read .codehealth/CONTEXT.md if it exists — it carries
 the business stakes, the critical flows in business terms, and the sibling
 repos, which make this map far more useful. If it's missing, proceed anyway
@@ -75,12 +84,12 @@ Also create .codehealth/README.md if it doesn't exist. **Describe only what
 exists.** On an assessment-only run there is no register, no checkups and no
 trend — point to PROFILE.md, baseline/scorecard.md and CHANGE-GUIDE.md, and
 mention tracking as an optional later mode rather than an active cadence — a short orientation
-for any teammate who stumbles on this directory. Cover: this is the code
-health tracker's data (profile, vitals readings, tracked items with
-measurable goals, metric series); readings are generated on a cadence and
-committed deliberately; findings describe code, not people; and where to look
-first (TREND.md for direction, REGISTER.md for what's being worked on,
-CHANGE-GUIDE.md before making a risky change). Keep it under 15 lines and
+for any teammate who stumbles on this directory. Cover only what this run actually produced: what the directory is, that
+findings describe code rather than people, and where to look first — listing
+ONLY files that exist. On an assessment-only run that is PROFILE.md,
+baseline/scorecard.md and CHANGE-GUIDE.md; do not mention a cadence,
+TREND.md or REGISTER.md, which that workflow never creates. Mention tracking
+only as an optional later mode. Keep it under 15 lines and
 welcoming — a mystery folder full of assessments reads badly to whoever
 didn't set it up.
 ```
