@@ -72,8 +72,29 @@ If the inventory update fails, say so — don't register silently without it.
   pattern and paths, the test command, the audit tool invocation, the
   EXPLAIN to run)
 Reject vague criteria on sight ("logging is improved") and propose the
-measurable version instead ("0 bare `except:`/`except: pass` under
-src/payments/ — measure: `grep -rn ... | wc -l`").
+measurable version instead.
+
+**Never write a counting command as `<something> | wc -l`.** If the left side
+errors, `wc` still prints a number and the whole pipeline still looks
+successful — the criterion passes for the wrong reason, permanently and
+silently. This is the single most common way a criterion lies.
+
+Counting shapes that fail closed (both verified by execution — grep exits 1
+for "no matches" and 2 for a real error, so `|| [ $? -eq 1 ]` accepts the
+former and still fails on the latter):
+
+```bash
+# one file — output is a bare count
+{ grep -c 'except:' src/payments/billing.py || [ $? -eq 1 ]; }
+
+# a directory — grep -rc prints "file:count" per file, so it MUST be summed;
+# without the awk it emits "src/x.py:0" and fails the parse check
+{ grep -rc 'except:' src/payments/ || [ $? -eq 1 ]; } | awk -F: '{s+=$2} END{print s+0}'
+```
+
+`awk 'END{print NR}'` is also fine, provided it still exits non-zero when its
+input can't be read. Whatever shape you choose, **run it once against a path
+that doesn't exist** and confirm it fails rather than printing a number.
 
 Then red-team each criterion: how could it be satisfied WITHOUT fixing the
 underlying debt? ("0 bare except" passes if someone writes
@@ -81,12 +102,31 @@ underlying debt? ("0 bare except" passes if someone writes
 gaming it is at least as hard as fixing it — or add a second criterion
 that closes the loophole. State what you checked.
 
-## 3. Take the baseline
-Run every measurement NOW and record the numbers. This is the yardstick
-all future health checks measure against. If a measurement can't be run
-from here (needs prod data, needs a load test), record it as
-"manual: <procedure>" with today's best-known value and who/what can
-produce it.
+## 3. Take the baseline — and prove the command is trustworthy
+Run every measurement NOW under the invocation contract in SYSTEM.md
+(`bash-pipefail-v1`: bash with pipefail, command passed as an argument,
+stderr must be empty) and record the numbers.
+
+**A command that errors is not a criterion.** Before recording anything,
+confirm for each measurement:
+- it exits 0 under the contract — pipefail means a failure anywhere in a
+  pipeline fails the whole thing, which is the point
+- it produced no stderr, or only output matching a tolerated pattern you
+  record alongside it and can show is benign
+- its output is a single value of the type the condition needs
+
+If any of those fail, **do not record the criterion.** Fix the command and
+re-run, or say plainly that the criterion can't be measured here. Recording
+a command that errors is worse than having no criterion: it reports a
+confident number that means nothing, and every later checkup inherits it.
+
+Record the contract version with the entry so a future session runs it the
+same way.
+
+If a measurement genuinely can't be run from here (needs prod data, needs a
+load test), record it as "manual: <procedure>" with today's best-known
+value and who or what produces it. Manual measurements are outside the
+contract — they get no automated guarantee, and that's a known gap.
 
 ## 4. Write the register entry
 Append to .codehealth/REGISTER.md (create the file with a one-line header
@@ -101,6 +141,7 @@ if missing), in exactly this format:
 - **Repo:** <repo name, or "platform" if it spans several>
 - **Registered:** <date> · **Issue:** <TRACKER-123 or "pending">
 - **Debt:** <the one-paragraph statement with evidence paths>
+- **Contract:** bash-pipefail-v1
 - **Done means:**
   1. <condition> — measure: `<command or procedure>` — baseline: <value> → target: <value>
   2. ...
