@@ -5,6 +5,10 @@
 ---
 
 ```
+Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
+assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
+and writing alike, resolves relative to it.
+
 Before anything else, read .codehealth/CONTEXT.md for the exposure picture
 (internet-facing vs internal, what sensitive data is in scope) and the
 compliance regimes that apply — both shape severity heavily. Also read

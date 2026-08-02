@@ -60,6 +60,10 @@ Three things get tracked, and knowing which bucket something belongs in is most 
 
 See [SYSTEM.md](SYSTEM.md) for the full architecture — lifecycles, the Debt Index and its limits, file layout, and how multi-repo mode works.
 
+## Just want an assessment?
+
+The kit splits cleanly in two. **Assessment** is a one-shot read that produces reports and works standalone today. **Tracking** is the recurring loop — register, measurements, trend. If you want a serious read of a codebase now without committing to a monthly cadence, run only the assessment half: see **[ASSESSMENT.md](ASSESSMENT.md)** for what to run, what to skip, and how to keep output out of the repo being assessed.
+
 ## Quick start
 
 **One session to your first baseline scorecard** — a few minutes of your attention for the context interview, then the agent reads the codebase and writes the reading (allow it real time on a large repo; it's reading your code, not pattern-matching it). Paste a prompt into Claude Code (or any coding agent) at your repo root. Each one is self-contained and writes its output to a fixed path under `.codehealth/`, so later prompts find what they need on disk — no copy-pasting between runs.

@@ -5,6 +5,10 @@
 ---
 
 ```
+Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
+assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
+and writing alike, resolves relative to it.
+
 ## Input (fill in)
 - Register: .codehealth/REGISTER.md (read it first — it is the source of truth)
 - Tracker config: .codehealth/TRACKER.md (if present — defines which vitals

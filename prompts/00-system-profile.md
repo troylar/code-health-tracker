@@ -5,6 +5,10 @@
 ---
 
 ```
+Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
+assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
+and writing alike, resolves relative to it.
+
 Before anything else, read .codehealth/CONTEXT.md if it exists — it carries
 the business stakes, the critical flows in business terms, and the sibling
 repos, which make this map far more useful. If it's missing, proceed anyway

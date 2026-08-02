@@ -5,6 +5,10 @@
 ---
 
 ```
+Tracker directory: .codehealth/   [each repo's tracker dir; if a repo's tracker was
+written outside it, give that path instead]. Every `.codehealth/…` path below resolves
+relative to the tracker directory of the repo being read.
+
 ## Input
 - Today's date: [date]
 

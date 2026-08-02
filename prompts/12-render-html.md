@@ -19,6 +19,10 @@ All renders land in `.codehealth/html/` — one folder of derived files you can 
 ---
 
 ```
+Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
+assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
+and writing alike, resolves relative to it.
+
 ## Input (fill in)
 - Output: all               [or any of "dashboard" | "scorecard" | "checkup" |
                              "brief". Each is a full HTML document — rendering

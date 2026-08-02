@@ -7,6 +7,10 @@
 ---
 
 ```
+Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
+assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
+and writing alike, resolves relative to it.
+
 ## Input (fill in)
 - Metric(s) I want tracked: [plain language is fine — "test coverage",
   "how stale our dependencies are", "how long CI takes". You define the

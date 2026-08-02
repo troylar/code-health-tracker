@@ -5,6 +5,10 @@
 ---
 
 ```
+Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
+assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
+and writing alike, resolves relative to it.
+
 Before anything else, read .codehealth/CONTEXT.md for known symptoms
 (user-reported slowness, timeouts, cost spikes), the rough scale figures
 (which change rankings a lot), and what profiling or database tooling is

@@ -9,6 +9,10 @@ Re-run it when the situation changes (new roadmap, new compliance scope, team tu
 ---
 
 ```
+Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
+assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
+and writing alike, resolves relative to it.
+
 Interview me to build the context file for this repo's code health tracker,
 then write it to .codehealth/CONTEXT.md.
 

@@ -9,6 +9,10 @@
 ---
 
 ```
+Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
+assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
+and writing alike, resolves relative to it.
+
 ## Input (fill in)
 - Area: [ONE area_id from .codehealth/smells/AREAS.md — see Data model below.
   If AREAS.md doesn't exist yet, this run's first job is to create it.]

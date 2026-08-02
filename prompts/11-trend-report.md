@@ -5,6 +5,10 @@
 ---
 
 ```
+Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
+assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
+and writing alike, resolves relative to it.
+
 ## Input (fill in)
 - Today's date: [date]
 - Audience: [me | the team | leadership — changes emphasis, not the numbers]

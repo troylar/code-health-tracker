@@ -7,6 +7,10 @@
 ---
 
 ```
+Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
+assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
+and writing alike, resolves relative to it.
+
 ## Input (fill in)
 - Candidate finding(s) to register: [either paste the finding, or point at
   it — "top debt item #2 from the scorecard" or "candidates 1 and 3 from

@@ -5,6 +5,10 @@
 ---
 
 ```
+Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
+assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
+and writing alike, resolves relative to it.
+
 Before anything else, read what's already on disk:
 - .codehealth/CONTEXT.md — the business stakes, what debt competes against,
   compliance scope, and environment constraints. Use it to rank findings
@@ -149,7 +153,21 @@ EXCLUDE rule — cheap AND high-leverage only.
 You've just read this whole codebase, so you know what's cheaply measurable
 here. Propose 3–5 numbers worth tracking continuously — repo-appropriate,
 not generic (name the actual tool available in THIS stack), each with the
-command you'd use, its direction, and the decision it would inform. Also
+command you'd use, its direction, and the decision it would inform.
+
+**Command safety applies to suggestions too.** Never propose a counting
+command as `<something> | wc -l` — if the left side errors, `wc` still
+prints a number and the pipeline still looks successful, so the metric
+would report a confident value that means nothing. Use a shape that
+separates "no matches" from "the tool failed":
+`{ grep -c 'pat' file || [ $? -eq 1 ]; }` for one file, or
+`{ grep -rc 'pat' dir/ || [ $? -eq 1 ]; } | awk -F: '{s+=$2} END{print s+0}'`
+for a directory (`grep -rc` prints `file:count` per file, so summing is
+required or the output won't parse). Mark every suggestion as **unverified**
+— none of these have been executed here, and registering one without running
+it first is how a broken measurement enters the record.
+
+Also
 name any vital from the list above that would be better tracked as a number
 than as a letter grade, and any dimension missing from the default list that
 matters for this system specifically.

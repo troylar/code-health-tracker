@@ -5,6 +5,10 @@
 ---
 
 ```
+Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
+assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
+and writing alike, resolves relative to it.
+
 Before anything else, read .codehealth/CONTEXT.md for the critical paths, the
 monitoring platforms that are supposed to exist (so gaps between intent and
 code are legible), and any known incident symptoms; .codehealth/PROFILE.md
