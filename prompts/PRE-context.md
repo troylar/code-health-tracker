@@ -20,13 +20,19 @@ and writes alike. The tracker writes nowhere else.
 1. Resolve the assessed repository root and TRACKER_DIR to **absolute** paths,
    and use those for every read and write. A relative root re-resolves if the
    working directory changes, so the same text can mean different directories.
-2. Ask me: **must the assessed repository stay unwritten?** (An inherited or
-   client repo, or anywhere AI-generated findings must not enter version
-   control.)
-3. If yes — **external-only** — a tracker root equal to or inside the assessed
-   repository is an error: write nothing, say the root is invalid, stop. The
-   default `.codehealth/` IS inside the repository, so external-only requires
-   an explicit root, and silently accepting the default defeats the point.
+2. **Write nothing until I have explicitly answered this:** may the tracker
+   write inside the assessed repository — yes or no? Ask, and stop. Do not
+   proceed on silence, on an ambiguous reply, or on an assumption from
+   context. This is the only question in the kit that gates a write.
+3. **Until answered, and if the answer is no, treat the run as external-only.**
+   The unsafe default is the dangerous one, so the default is the safe one: a
+   tracker root equal to or inside the assessed repository is an error —
+   write nothing, say the root is invalid, stop. Note that `.codehealth/` IS
+   inside the repository, so external-only always requires an explicit root;
+   accepting the shipped default would defeat the entire purpose.
+4. Only an explicit **yes** permits writing inside the repository, and then
+   record it as `external_only: no` so later prompts know it was a decision
+   rather than an omission.
 
 Record this as the FIRST section of the context file, before any prose:
 
