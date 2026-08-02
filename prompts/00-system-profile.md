@@ -7,6 +7,13 @@
 ```
 TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
 repo must not be written into]
+ALLOW_REPOSITORY_WRITES: no
+If the canonical TRACKER_DIR is equal to or inside the assessed repository, STOP
+unless that line above is explicitly changed to `yes` in THIS pasted prompt.
+Permission to write into the repository is never inherited from an existing
+manifest — a leftover tracker from an earlier in-repo assessment would
+otherwise re-grant it silently. Each paste carries its own permission.
+
 Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
 replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
 and writes alike. The tracker writes nowhere else.
@@ -18,7 +25,11 @@ and writes alike. The tracker writes nowhere else.
   HTTPS forms reduced to the same `host/org/repo`
 - `assessed_repo` matches this checkout's canonical path. Identity alone
   cannot tell two clones of one repository apart, so both are required
-- `tracker_root` matches the TRACKER_DIR you were given
+- `tracker_root` matches the TRACKER_DIR you were given — **canonicalize the
+  supplied value first** (resolve symlinks; for a path that doesn't exist yet,
+  resolve its nearest existing ancestor), then compare component-for-component
+  against the manifest. `../assessments/api/` and `/work/assessments/api` are
+  the same directory; a literal string comparison would reject a valid run
 - if `external_only: yes`, that root is NOT inside the assessed repository
 
 A mismatch, or a missing manifest, means **stop and ask** — write nothing and
@@ -85,8 +96,13 @@ must never read as dormancy, because that lets missing evidence quietly
 deprioritise code.
 
 - 10 highest-churn files over the last 12 months
-- Number of distinct committers in that window; note if it's effectively 1-2
-  people (knowledge concentration)
+- Number of distinct committers in that window — **report the count as an
+  observable fact and stop there.** Do not infer knowledge concentration from
+  it. Squash merges, release bots, and centralized integration all produce a
+  low committer count while knowledge is spread across many people; the
+  inverse happens too. Turning commit metadata into a claim about who
+  understands the system is a finding about people, which this kit does not
+  make. If concentration matters, it needs evidence of its own.
 - Anything that looks paused mid-flight (feature-flagged dead ends,
   "v2" directories, dated TODO comments)
 

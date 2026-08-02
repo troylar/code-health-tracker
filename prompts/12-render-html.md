@@ -21,6 +21,13 @@ All renders land in `.codehealth/html/` — one folder of derived files you can 
 ```
 TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
 repo must not be written into]
+ALLOW_REPOSITORY_WRITES: no
+If the canonical TRACKER_DIR is equal to or inside the assessed repository, STOP
+unless that line above is explicitly changed to `yes` in THIS pasted prompt.
+Permission to write into the repository is never inherited from an existing
+manifest — a leftover tracker from an earlier in-repo assessment would
+otherwise re-grant it silently. Each paste carries its own permission.
+
 Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
 replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
 and writes alike. The tracker writes nowhere else.
@@ -32,7 +39,11 @@ and writes alike. The tracker writes nowhere else.
   HTTPS forms reduced to the same `host/org/repo`
 - `assessed_repo` matches this checkout's canonical path. Identity alone
   cannot tell two clones of one repository apart, so both are required
-- `tracker_root` matches the TRACKER_DIR you were given
+- `tracker_root` matches the TRACKER_DIR you were given — **canonicalize the
+  supplied value first** (resolve symlinks; for a path that doesn't exist yet,
+  resolve its nearest existing ancestor), then compare component-for-component
+  against the manifest. `../assessments/api/` and `/work/assessments/api` are
+  the same directory; a literal string comparison would reject a valid run
 - if `external_only: yes`, that root is NOT inside the assessed repository
 
 A mismatch, or a missing manifest, means **stop and ask** — write nothing and

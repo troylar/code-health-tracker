@@ -43,10 +43,10 @@ Record this as the FIRST section of the context file, before any prose:
 
 ```
 ## Tracker manifest
-assessed_repo:  <absolute path>
+assessed_repo:  <canonical physical path>
 repo_identity:  <normalized origin remote — see below; or "none">
 assessment_id:  <YYYY-MM-DD-HHMM>
-tracker_root:   <absolute path>
+tracker_root:   <canonical physical path>
 external_only:  yes | no
 ```
 
