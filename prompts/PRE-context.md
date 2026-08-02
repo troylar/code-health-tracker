@@ -15,6 +15,34 @@ Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefi
 replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
 and writes alike. The tracker writes nowhere else.
 
+**You are the initializer — establish the tracker root before anything else.**
+
+1. Resolve the assessed repository root and TRACKER_DIR to **absolute** paths,
+   and use those for every read and write. A relative root re-resolves if the
+   working directory changes, so the same text can mean different directories.
+2. Ask me: **must the assessed repository stay unwritten?** (An inherited or
+   client repo, or anywhere AI-generated findings must not enter version
+   control.)
+3. If yes — **external-only** — a tracker root equal to or inside the assessed
+   repository is an error: write nothing, say the root is invalid, stop. The
+   default `.codehealth/` IS inside the repository, so external-only requires
+   an explicit root, and silently accepting the default defeats the point.
+
+Record this as the FIRST section of the context file, before any prose:
+
+```
+## Tracker manifest
+assessed_repo:  <absolute path>
+repo_identity:  <git remote URL, else "no remote: " + absolute path>
+assessment_id:  <YYYY-MM-DD-HHMM>
+tracker_root:   <absolute path>
+external_only:  yes | no
+```
+
+Every later prompt validates this before touching anything. Getting it wrong
+here is unrecoverable downstream — no other prompt can tell which repository
+a tracker belongs to.
+
 Interview me to build the context file for this repo's code health tracker,
 then write it to .codehealth/CONTEXT.md.
 

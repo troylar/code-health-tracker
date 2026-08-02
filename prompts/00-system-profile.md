@@ -11,10 +11,22 @@ Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefi
 replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
 and writes alike. The tracker writes nowhere else.
 
-**Stop if the tracker root looks wrong.** If `.codehealth/CONTEXT.md` is absent
-where you expected it, ask whether TRACKER_DIR was omitted before writing
-anything. A prompt pasted without it defaults to the assessed repo — which is
-exactly what an external root exists to prevent, and the failure is silent.
+**Validate the tracker before reading or writing anything.** Read the
+`## Tracker manifest` at the top of `.codehealth/CONTEXT.md` and confirm:
+- `repo_identity` matches the repository in front of you (compare the git
+  remote; with no remote, compare the absolute path)
+- `tracker_root` matches the TRACKER_DIR you were given
+- if `external_only: yes`, that root is NOT inside the assessed repository
+
+A mismatch, or a missing manifest, means **stop and ask** — write nothing and
+create nothing. Only [PRE-context](PRE-context.md) establishes a tracker; an
+empty location here is not a first run, it means the root is wrong or a step
+was skipped. Writing anyway puts findings where nobody will look, or into a
+repository that was meant to stay clean.
+
+A tracker that already contains files proves nothing by itself — it may
+belong to another checkout, fork, client, or an earlier assessment. The
+manifest is what proves it is this one.
 
 **Check every command's exit status.** A `git` invocation that fails must be
 reported as unknown, never as an empty or zero result — absence of evidence
@@ -60,13 +72,19 @@ Name the 2-4 flows where a bug hurts most (auth, money movement, data writes,
 whatever applies HERE), and trace each one end-to-end: entry point → key
 modules → data store. These are the paths every later reading focuses on.
 
-## Activity picture (if git history is available)
+## Activity picture
+
+**History preflight — once, before anything in this section.** If
+`git rev-parse --is-shallow-repository` returns true, or any history command
+exits non-zero, then churn and committer count are **both unknown**: say so
+and assert nothing about either. A repository younger than the window is not
+incomplete — use all the history there is and state its age. Partial history
+must never read as dormancy, because that lets missing evidence quietly
+deprioritise code.
+
 - 10 highest-churn files over the last 12 months
 - Number of distinct committers in that window; note if it's effectively 1-2
-  people (knowledge concentration). **Only if the history is complete** —
-  check `git rev-parse --is-shallow-repository`; a shallow clone reports one
-  committer and would produce a false knowledge-concentration finding.
-  Incomplete history → record as unknown, assert nothing.
+  people (knowledge concentration)
 - Anything that looks paused mid-flight (feature-flagged dead ends,
   "v2" directories, dated TODO comments)
 
@@ -80,18 +98,21 @@ than guessing.
 Write the profile to .codehealth/PROFILE.md (create the directory), dated at
 the top. In chat, reply with only a 5-line summary plus the open questions.
 
-Also create .codehealth/README.md if it doesn't exist. **Describe only what
-exists.** On an assessment-only run there is no register, no checkups and no
-trend — point to PROFILE.md, baseline/scorecard.md and CHANGE-GUIDE.md, and
-mention tracking as an optional later mode rather than an active cadence — a short orientation
-for any teammate who stumbles on this directory. Cover only what this run actually produced: what the directory is, that
-findings describe code rather than people, and where to look first — listing
-ONLY files that exist. On an assessment-only run that is PROFILE.md,
-baseline/scorecard.md and CHANGE-GUIDE.md; do not mention a cadence,
-TREND.md or REGISTER.md, which that workflow never creates. Mention tracking
-only as an optional later mode. Keep it under 15 lines and
-welcoming — a mystery folder full of assessments reads badly to whoever
-didn't set it up.
+Also create .codehealth/README.md if it doesn't exist — a short orientation
+for anyone who stumbles on this directory.
+
+**Enumerate the tracker directory and list only the files actually there.**
+Do not predict. At this point that is normally CONTEXT.md and the PROFILE.md
+you just wrote; the scorecard and change guide do not exist yet and must not
+be advertised. Never mention a cadence, TREND.md, or REGISTER.md — an
+assessment-only run never creates them, and pointing at absent files is how a
+reader learns not to trust the directory.
+
+Cover what the directory is, that findings describe code rather than people,
+and where to look first among the files that exist. Under 15 lines.
+
+Each later prompt appends its own artifact to this list after writing it, so
+the README stays true instead of going stale the moment the next step runs.
 ```
 
 Every other prompt reads `.codehealth/PROFILE.md` automatically — no pasting. Re-run it when the system changes shape.

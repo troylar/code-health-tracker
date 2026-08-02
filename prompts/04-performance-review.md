@@ -11,13 +11,22 @@ Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefi
 replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
 and writes alike. The tracker writes nowhere else.
 
-**Stop if the tracker root looks wrong.** If EITHER `.codehealth/PROFILE.md` or
-`.codehealth/CONTEXT.md` is absent where you expected it, do NOT quietly proceed and create a
-new tracker here — ask whether TRACKER_DIR was omitted. A prompt pasted
-without it defaults to the assessed repo, which is exactly what an external
-tracker root exists to prevent, and the failure is silent. Proceed only on a
-clear answer: either this is a first run in this location, or the root was
-forgotten.
+**Validate the tracker before reading or writing anything.** Read the
+`## Tracker manifest` at the top of `.codehealth/CONTEXT.md` and confirm:
+- `repo_identity` matches the repository in front of you (compare the git
+  remote; with no remote, compare the absolute path)
+- `tracker_root` matches the TRACKER_DIR you were given
+- if `external_only: yes`, that root is NOT inside the assessed repository
+
+A mismatch, or a missing manifest, means **stop and ask** — write nothing and
+create nothing. Only [PRE-context](PRE-context.md) establishes a tracker; an
+empty location here is not a first run, it means the root is wrong or a step
+was skipped. Writing anyway puts findings where nobody will look, or into a
+repository that was meant to stay clean.
+
+A tracker that already contains files proves nothing by itself — it may
+belong to another checkout, fork, client, or an earlier assessment. The
+manifest is what proves it is this one.
 
 Before anything else, read .codehealth/CONTEXT.md for known symptoms
 (user-reported slowness, timeouts, cost spikes), the rough scale figures
@@ -76,6 +85,8 @@ hit rates) to rank these properly — phrased as questions I can answer from
 the monitoring platform or the people who run this system.
 
 Write the full report to .codehealth/baseline/performance.md. In chat, reply
+Then add `baseline/performance.md` to the file list in .codehealth/README.md, so it keeps
+describing what actually exists.
 with only the ranked suspects (one line each: mechanism + confirm step) and
 the load-bearing unknowns.
 ```
