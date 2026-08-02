@@ -44,11 +44,29 @@ Record this as the FIRST section of the context file, before any prose:
 ```
 ## Tracker manifest
 assessed_repo:  <absolute path>
-repo_identity:  <git remote URL, else "no remote: " + absolute path>
+repo_identity:  <normalized origin remote — see below; or "none">
 assessment_id:  <YYYY-MM-DD-HHMM>
 tracker_root:   <absolute path>
 external_only:  yes | no
 ```
+
+**Deriving `repo_identity`** — it must be deterministic, or two runs of the
+same prompt disagree about whether a tracker belongs here:
+- Use the remote named **`origin`**. Not "the remote" — a repo can have
+  several, and picking a different one each run is the same bug as having
+  no check at all.
+- Normalize it: strip any embedded credentials, strip a trailing `.git`,
+  lowercase the host, and reduce `git@host:org/repo` and
+  `https://host/org/repo` to the same `host/org/repo`. Otherwise an SSH
+  clone and an HTTPS clone of one repository compare unequal.
+- No `origin` → `none`. Multiple remotes → still `origin`; record the others
+  in the context prose so the choice is visible, not silent.
+
+**`assessed_repo` is what distinguishes two checkouts.** A normalized remote
+is identical for every clone of a repository, so identity alone cannot tell
+one working copy from another. Consumers compare **both**: remote identity
+answers "is this the same project", the canonical repo path answers "is this
+the same checkout". A tracker is bound to one checkout.
 
 **Before writing, inspect TRACKER_DIR.** Empty → initialize it. Contains a
 manifest for this same repository → continue. Contains a manifest for a

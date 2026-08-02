@@ -54,14 +54,12 @@ creating a tracker of their own.
 
 Not yet hardened, and worth knowing before a first run:
 
-- **Repository identity uses the git remote**, which is ambiguous when a repo has several
-  remotes, and identical for two different checkouts of the same remote. If you assess two
-  clones of one repository, use distinct tracker directories and check you passed the right one.
-- **Sharing one tracker directory across repositories** is detected only via the manifest. Keep
-  one tracker per assessed repo.
-
-Both matter for multi-client or multi-checkout use. For a single operator assessing one repo at
-a time with a dedicated tracker directory, the guard holds.
+- **One tracker per checkout.** Identity is the normalized `origin` remote *plus* the canonical
+  repository path, so two clones of the same project are correctly distinguished — but a tracker
+  is bound to the checkout that created it. Moving a checkout invalidates its tracker until
+  `PRE-context` is re-run.
+- **A repository with no `origin`** identifies by path alone, so it is checkout-bound with no
+  project-level check. Fine for local work; worth knowing if you rely on the identity guard.
 
 ## Getting a good read rather than a generic one
 

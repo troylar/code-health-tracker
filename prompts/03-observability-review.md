@@ -13,8 +13,11 @@ and writes alike. The tracker writes nowhere else.
 
 **Validate the tracker before reading or writing anything.** Read the
 `## Tracker manifest` at the top of `.codehealth/CONTEXT.md` and confirm:
-- `repo_identity` matches the repository in front of you (compare the git
-  remote; with no remote, compare the absolute path)
+- `repo_identity` matches this repository: normalized `origin` remote —
+  credentials stripped, trailing `.git` removed, host lowercased, SSH and
+  HTTPS forms reduced to the same `host/org/repo`
+- `assessed_repo` matches this checkout's canonical path. Identity alone
+  cannot tell two clones of one repository apart, so both are required
 - `tracker_root` matches the TRACKER_DIR you were given
 - if `external_only: yes`, that root is NOT inside the assessed repository
 
