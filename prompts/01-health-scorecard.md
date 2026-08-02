@@ -5,9 +5,19 @@
 ---
 
 ```
-Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
-assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
-and writing alike, resolves relative to it.
+TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
+repo must not be written into]
+Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
+replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
+and writes alike. The tracker writes nowhere else.
+
+**Stop if the tracker root looks wrong.** If `.codehealth/PROFILE.md` and
+`.codehealth/CONTEXT.md` are both absent, do NOT quietly proceed and create a
+new tracker here — ask whether TRACKER_DIR was omitted. A prompt pasted
+without it defaults to the assessed repo, which is exactly what an external
+tracker root exists to prevent, and the failure is silent. Proceed only on a
+clear answer: either this is a first run in this location, or the root was
+forgotten.
 
 Before anything else, read what's already on disk:
 - .codehealth/CONTEXT.md — the business stakes, what debt competes against,
@@ -70,7 +80,12 @@ it out.
 2. If git history is available, identify the 10 highest-churn files over the
    last 12 months (`git log --since="12 months ago" --name-only`). Debt in
    high-churn code outranks identical debt in dormant code — use this in
-   your ranking. Multi-repo: run this inside each repo separately — a parent
+   your ranking. **Verify the history is complete first**: a shallow clone
+   (`git rev-parse --is-shallow-repository` → true) or a repo whose first
+   commit is inside the window returns partial churn that looks like
+   dormancy. If the command fails or the history is incomplete, record churn
+   as **unknown** and rank without it — never let missing history
+   deprioritise code, which would be absence of evidence improving a score. Multi-repo: run this inside each repo separately — a parent
    directory has no git history of its own.
 3. Investigate each scorecard dimension below by actually reading the
    relevant code — do not infer from file names alone.
@@ -106,7 +121,7 @@ ONLY the vitals that genuinely differ between repos — typically architecture
 dimensions you split and why. Don't grade every dimension for every repo:
 50 grades a month is a chore nobody sustains, and blended grades on
 platform-wide concerns are less honest than a single one. Record the
-system-wide/per-repo split in TRACKER.md so later readings keep it stable.
+system-wide/per-repo split in `.codehealth/TRACKER.md` so later readings keep it stable.
 
 Default dimensions (the standard vitals — a tracker config can add, drop,
 or rename these):
@@ -155,17 +170,17 @@ here. Propose 3–5 numbers worth tracking continuously — repo-appropriate,
 not generic (name the actual tool available in THIS stack), each with the
 command you'd use, its direction, and the decision it would inform.
 
-**Command safety applies to suggestions too.** Never propose a counting
-command as `<something> | wc -l` — if the left side errors, `wc` still
-prints a number and the pipeline still looks successful, so the metric
-would report a confident value that means nothing. Use a shape that
-separates "no matches" from "the tool failed":
-`{ grep -c 'pat' file || [ $? -eq 1 ]; }` for one file, or
-`{ grep -rc 'pat' dir/ || [ $? -eq 1 ]; } | awk -F: '{s+=$2} END{print s+0}'`
-for a directory (`grep -rc` prints `file:count` per file, so summing is
-required or the output won't parse). Mark every suggestion as **unverified**
-— none of these have been executed here, and registering one without running
-it first is how a broken measurement enters the record.
+**Command safety applies to suggestions too.** A suggested command must fail
+closed: if the tool errors, the command must NOT emit a number. Never propose
+`<something> | wc -l` — if the left side fails, `wc` still prints a count and
+the pipeline still looks successful, so the metric reports a confident value
+that means nothing. State the safety requirement with each suggestion; do not
+hand-write the shell here — [10-define-metric](10-define-metric.md) owns
+command construction and verifies the command by running it.
+
+Mark every suggestion **unverified**: none have been executed here, and
+registering one without running it first is how a broken measurement enters
+the record.
 
 Also
 name any vital from the list above that would be better tracked as a number

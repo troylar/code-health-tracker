@@ -5,9 +5,11 @@
 ---
 
 ```
-Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
-assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
-and writing alike, resolves relative to it.
+TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
+repo must not be written into]
+Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
+replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
+and writes alike. The tracker writes nowhere else.
 
 ## Input (fill in)
 - Register: .codehealth/REGISTER.md (read it first — it is the source of truth)
@@ -82,7 +84,7 @@ Retired metrics are skipped silently; their history stays in the CSV.
   needed) gets a row with an empty value and a note saying why. Never
   silently omit a metric — a gap in the series must be visible as a gap.
 - If a command is broken because the repo moved on (renamed paths, replaced
-  tooling), fix the command in TRACKER.md, note the fix in that metric's
+  tooling), fix the command in `.codehealth/TRACKER.md`, note the fix in that metric's
   definition, and say so in the checkup. Do not change what the metric
   measures — that would break the series; if the measurement genuinely has
   to change meaning, retire the old id and recommend a new one.

@@ -9,9 +9,11 @@
 ---
 
 ```
-Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
-assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
-and writing alike, resolves relative to it.
+TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
+repo must not be written into]
+Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
+replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
+and writes alike. The tracker writes nowhere else.
 
 ## Input (fill in)
 - Area: [ONE area_id from .codehealth/smells/AREAS.md — see Data model below.

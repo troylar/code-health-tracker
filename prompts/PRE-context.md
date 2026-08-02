@@ -9,9 +9,11 @@ Re-run it when the situation changes (new roadmap, new compliance scope, team tu
 ---
 
 ```
-Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
-assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
-and writing alike, resolves relative to it.
+TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
+repo must not be written into]
+Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
+replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
+and writes alike. The tracker writes nowhere else.
 
 Interview me to build the context file for this repo's code health tracker,
 then write it to .codehealth/CONTEXT.md.

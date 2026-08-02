@@ -5,9 +5,19 @@
 ---
 
 ```
-Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
-assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
-and writing alike, resolves relative to it.
+TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
+repo must not be written into]
+Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
+replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
+and writes alike. The tracker writes nowhere else.
+
+**Stop if the tracker root looks wrong.** If `.codehealth/PROFILE.md` and
+`.codehealth/CONTEXT.md` are both absent, do NOT quietly proceed and create a
+new tracker here — ask whether TRACKER_DIR was omitted. A prompt pasted
+without it defaults to the assessed repo, which is exactly what an external
+tracker root exists to prevent, and the failure is silent. Proceed only on a
+clear answer: either this is a first run in this location, or the root was
+forgotten.
 
 Before anything else, read .codehealth/CONTEXT.md for the critical paths, the
 monitoring platforms that are supposed to exist (so gaps between intent and

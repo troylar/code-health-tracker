@@ -7,9 +7,11 @@
 ---
 
 ```
-Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
-assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
-and writing alike, resolves relative to it.
+TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
+repo must not be written into]
+Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
+replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
+and writes alike. The tracker writes nowhere else.
 
 ## Input (fill in)
 - Metric(s) I want tracked: [plain language is fine — "test coverage",
@@ -25,7 +27,7 @@ as the guardrail rather than inventing a different one.
 - Config file: .codehealth/TRACKER.md [create if missing]
 - Time series: .codehealth/metrics.csv [create with header if missing]
 - Vitals note: if I'm asking for a new *graded dimension* rather than a
-  number, that's a vital — add it to the `## Vitals` list in TRACKER.md
+  number, that's a vital — add it to the `## Vitals` list in `.codehealth/TRACKER.md`
   instead, with a one-line note on why this system needs it. Say which you
   did.
 

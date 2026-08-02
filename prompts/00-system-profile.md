@@ -5,9 +5,11 @@
 ---
 
 ```
-Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
-assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
-and writing alike, resolves relative to it.
+TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
+repo must not be written into]
+Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
+replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
+and writes alike. The tracker writes nowhere else.
 
 Before anything else, read .codehealth/CONTEXT.md if it exists — it carries
 the business stakes, the critical flows in business terms, and the sibling
@@ -52,7 +54,10 @@ modules → data store. These are the paths every later reading focuses on.
 ## Activity picture (if git history is available)
 - 10 highest-churn files over the last 12 months
 - Number of distinct committers in that window; note if it's effectively 1-2
-  people (knowledge concentration)
+  people (knowledge concentration). **Only if the history is complete** —
+  check `git rev-parse --is-shallow-repository`; a shallow clone reports one
+  committer and would produce a false knowledge-concentration finding.
+  Incomplete history → record as unknown, assert nothing.
 - Anything that looks paused mid-flight (feature-flagged dead ends,
   "v2" directories, dated TODO comments)
 
@@ -66,7 +71,10 @@ than guessing.
 Write the profile to .codehealth/PROFILE.md (create the directory), dated at
 the top. In chat, reply with only a 5-line summary plus the open questions.
 
-Also create .codehealth/README.md if it doesn't exist — a short orientation
+Also create .codehealth/README.md if it doesn't exist. **Describe only what
+exists.** On an assessment-only run there is no register, no checkups and no
+trend — point to PROFILE.md, baseline/scorecard.md and CHANGE-GUIDE.md, and
+mention tracking as an optional later mode rather than an active cadence — a short orientation
 for any teammate who stumbles on this directory. Cover: this is the code
 health tracker's data (profile, vitals readings, tracked items with
 measurable goals, metric series); readings are generated on a cadence and

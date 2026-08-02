@@ -6,14 +6,19 @@ Assessment works standalone and needs nothing from tracking. If you want a serio
 
 ## What to run
 
-| Order | Prompt | Produces | Time |
+| Order | Prompt | Produces | Rough time* |
 |---|---|---|---|
 | 1 | [PRE-context](prompts/PRE-context.md) | `CONTEXT.md` — the business stakes, roadmap, compliance scope, and tooling limits the code can't tell you | ~10 min, mostly you answering |
 | 2 | [00-system-profile](prompts/00-system-profile.md) | `PROFILE.md` — what the system is, entry points, critical paths, churn | ~15 min |
 | 3 | [01-health-scorecard](prompts/01-health-scorecard.md) | `baseline/scorecard.md` — vitals graded A–F, plus ranked findings with file-level evidence | ~30 min |
 | 4 | [03](prompts/03-observability-review.md) / [04](prompts/04-performance-review.md) / [05](prompts/05-security-review.md) | Deep screenings — run only where a vital graded D or worse | ~20 min each |
 | 5 | [06-change-guide](prompts/06-change-guide.md) | `CHANGE-GUIDE.md` — the non-obvious constraints someone needs before changing this code | ~20 min |
-| 6 | [12-render-html](prompts/12-render-html.md) | Self-contained HTML of the scorecard, for reading or sharing | ~10 min |
+| 6 | [12-render-html](prompts/12-render-html.md) — use **`Output: scorecard`** | Self-contained HTML of the scorecard. `Output: all` also renders dashboard/checkup/brief, whose inputs the tracking prompts create — skip those here | ~10 min |
+
+\* Single repo of moderate size. A large or multi-repo system takes materially longer and may
+not fit one context window — the prompts are instructed to report scope and context limits
+rather than claim a complete read they didn't do. Treat these as floors, not targets: a
+scorecard produced in half the time has read half the code.
 
 Steps 1–3 are the core. Everything after is optional and driven by what step 3 finds.
 
@@ -21,17 +26,23 @@ Steps 1–3 are the core. Everything after is optional and driven by what step 3
 
 `07` (register), `08` (checkup), `09` (remediation), `10` (metrics), `11` (trend), `13` (smells) are the tracking half. They're skippable with no loss to the assessment — and worth skipping for now: measurement-command integrity is still being hardened ([#23](../../issues/23), [#29](../../issues/29)), and a criterion registered with a command that fails open reports a confident number that means nothing.
 
-Assessment prompts don't execute measurement commands, so none of that touches them.
+Assessment prompts don't **register or re-run recurring criteria**, so the trend-integrity
+defect doesn't reach them. They are not command-free: `00` and `01` run `git log` to read churn
+and committer counts. Both now verify the history is complete first — a shallow clone reports
+one committer and partial churn, which would otherwise produce a false knowledge-concentration
+finding and let missing history quietly deprioritise code.
 
 ## Keeping output out of the assessed repo
 
-Every prompt opens with a tracker directory. Point it anywhere:
+Every prompt opens with `TRACKER_DIR`. Point it anywhere:
 
 ```
-Tracker directory: ../assessments/payments-api/
+TRACKER_DIR: ../assessments/payments-api/
 ```
 
 Use this when committing generated assessments into the source tree isn't appropriate — a repo you don't own, a client codebase, or an environment where AI-generated findings about the code shouldn't be in version control. The tracker writes nowhere else.
+
+**Set it on every prompt in the run.** Each prompt is pasted standalone and defaults to `.codehealth/` inside the assessed repo, so omitting it once writes there — silently, which is exactly what an external root exists to prevent. Downstream prompts now stop and ask when they find no profile or context where they expect one, but that guard only catches the case where you set it earlier and dropped it later.
 
 ## Getting a good read rather than a generic one
 
@@ -45,6 +56,6 @@ The question that matters most: **is there already a standing allocation for deb
 
 ## What this is not
 
-Not a linter, not a security scan, not a substitute for either. It reads like a senior engineer would and reports what would compete with roadmap work — architecture, correctness risk, observability gaps, test coverage on the paths that matter. Findings cite files and lines; nothing is asserted without evidence.
+Not a linter, not a security scan, not a substitute for either. It reads like a senior engineer would and reports what would compete with roadmap work — architecture, correctness risk, observability gaps, test coverage on the paths that matter. Every finding cites specific files or paths as evidence — no evidence, no finding. Vitals are graded judgments and carry a one-line justification rather than a citation.
 
 It also deliberately excludes anything about people. Findings describe code. These artifacts end up where the authors read them.

@@ -19,9 +19,19 @@ All renders land in `.codehealth/html/` — one folder of derived files you can 
 ---
 
 ```
-Tracker directory: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the
-assessed repo must not be written into]. Every `.codehealth/…` path below, for reading
-and writing alike, resolves relative to it.
+TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
+repo must not be written into]
+Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
+replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
+and writes alike. The tracker writes nowhere else.
+
+**Stop if the tracker root looks wrong.** If `.codehealth/PROFILE.md` and
+`.codehealth/CONTEXT.md` are both absent, do NOT quietly proceed and create a
+new tracker here — ask whether TRACKER_DIR was omitted. A prompt pasted
+without it defaults to the assessed repo, which is exactly what an external
+tracker root exists to prevent, and the failure is silent. Proceed only on a
+clear answer: either this is a first run in this location, or the root was
+forgotten.
 
 ## Input (fill in)
 - Output: all               [or any of "dashboard" | "scorecard" | "checkup" |
@@ -54,6 +64,12 @@ added to fix, and it recurs every month without this check.
 - Today's date: [date]
 - For the brief — the ask: [what you want the reader to do or decide, or
   "none, this is an update"]
+
+**Assessment-only runs: use `Output: scorecard`.** `all` includes dashboard,
+checkup and brief, which read the register, metrics series and checkup
+history. If the tracking prompts were deliberately skipped those inputs do
+not exist, and rendering them yields empty shells — never invent contents
+for a target whose source data is absent; say the target was skipped and why.
 
 Render the code health tracker as self-contained HTML. Read everything on
 disk first:
@@ -333,7 +349,7 @@ consumed silently while you believed you had rendered everything.
    convention and its legend.
    Multi-repo: platform-wide vitals as one table, then per-repo splits as a
    repo × dimension matrix, with a line stating which dimensions were split
-   and why — that split is a deliberate decision recorded in TRACKER.md, and
+   and why — that split is a deliberate decision recorded in `.codehealth/TRACKER.md`, and
    a reader who can't see it will assume the missing grades were an oversight.
 3. **Overall verdict**, pulled up prominently — the conclusion belongs near the
    top for anyone who reads no further. Larger than body text, hairline rule
