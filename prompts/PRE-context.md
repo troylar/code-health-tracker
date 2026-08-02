@@ -164,10 +164,17 @@ then write it to .codehealth/CONTEXT.md.
   must satisfy
 - Any labeling convention for debt work
 
-**People and knowledge**
-- Who owns what, and who to ask about which area
-- Any area where knowledge sits with one person
-- Whether the people who built this are still reachable
+**People and knowledge** — ask me these; they change how findings rank.
+**Do not write names or person-level claims into the file.** CONTEXT.md is
+committed where the team reads it, and "knowledge sits with one person" is a
+statement about a colleague once it's in version control.
+- Who to ask about which area (for my use during the run — not recorded)
+- Whether any area carries concentrated knowledge risk. Record only the
+  **property of the situation** — "this area has concentrated knowledge
+  risk" — never who, and never a judgment about anyone's coverage or
+  availability.
+- Whether the people who built this are still reachable (record as
+  reachable / not reachable; no names)
 
 ## Write the file
 Write .codehealth/CONTEXT.md, dated at the top, organized under the same

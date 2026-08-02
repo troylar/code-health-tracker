@@ -64,8 +64,9 @@ of values is fine; do not fabricate precision the data doesn't have.
 - Opened, closed, regressed per checkup across the window
 - Multi-repo: throughput by repo, and how much of the register is
   `platform`-scoped. Cross-repo items that stay open while single-repo items
-  close is a pattern worth naming — work nobody owns is the debt that
-  quietly accumulates.
+  close is a pattern worth naming — cross-cutting work has no single repo's
+  review or test suite to catch it, so it accumulates quietly. Describe the
+  pattern in the work, not in who did or didn't pick it up.
 - Median time from registered → closed for items that closed
 - Items open the entire window with no measurable progress — name them; a
   registered item that never moves is either mis-scoped or not actually a
