@@ -29,9 +29,12 @@ and writes alike. The tracker writes nowhere else.
    write inside the assessed repository — yes or no? Ask, and stop. Do not
    proceed on silence, on an ambiguous reply, or on an assumption from
    context. This is the only question in the kit that gates a write.
-3. **Until answered, and if the answer is no, treat the run as external-only.**
-   The unsafe default is the dangerous one, so the default is the safe one: a
-   tracker root equal to or inside the assessed repository is an error —
+3. **The default is external-only.** Missing, unknown, skipped, ambiguous, or
+   unanswered all mean external-only — only an explicit `yes` permits an
+   in-repository tracker. Do not infer the answer from context or from an
+   existing tracker on disk.
+   Under external-only, a tracker root equal to or inside the assessed
+   repository is an error —
    write nothing, say the root is invalid, stop. Note that `.codehealth/` IS
    inside the repository, so external-only always requires an explicit root;
    accepting the shipped default would defeat the entire purpose.

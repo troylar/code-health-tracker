@@ -53,10 +53,11 @@ Before anything else, read what's already on disk:
 - .codehealth/TRACKER.md — if it defines a vitals list, grade THAT list
   instead of the default one below.
 
-If CONTEXT.md is missing, ask me for just three things before proceeding —
-what this system does and who depends on it, the roadmap it competes with,
-and any compliance scope — then continue. (Running [PRE-context](PRE-context.md) once is the
-better fix.)
+CONTEXT.md and a valid manifest are **mandatory** — see the validation rule
+above. If either is missing, stop without creating or modifying anything and
+ask me to run [PRE-context](PRE-context.md) with the intended TRACKER_DIR.
+There is no three-questions fallback: proceeding without a manifest produces
+a scorecard bound to nothing, in a directory nobody verified.
 
 Take a full health reading of this codebase. The output has two parts: the
 vitals (graded dimensions) and the findings — debt substantial enough to be
@@ -87,7 +88,10 @@ feature on a roadmap — meaning it does at least one of:
   environments that can't reproduce prod)
 - Creates operational fragility (manual deploy steps, single points of
   failure, no rollback path)
-- Concentrates knowledge risk (a load-bearing module nobody can safely touch)
+- Concentrates change risk — a load-bearing module with high fan-in, weak
+  automated coverage, and undocumented invariants. State those properties;
+  do not claim who can or cannot work on it. Complexity and coverage are
+  evidence about code; they prove nothing about anyone's knowledge.
 
 EXCLUDE: naming, formatting, style, minor duplication, "I'd have written it
 differently," missing comments, lint-level issues, and anything a codemod or
@@ -169,8 +173,8 @@ For each:
 - **Repo** — which repo it lives in, or `platform` if it spans several.
   Cross-repo findings (the same flaw in four services, an unversioned
   contract between two, logic duplicated and already drifting) usually
-  outrank single-repo ones of the same severity, because nobody owns them
-  and they get worse silently. Hunt for them deliberately.
+  outrank single-repo ones of the same severity: no single repo's tests or
+  review can catch them, so they worsen silently. Hunt for them deliberately.
 - **What it is** — one paragraph, with file/path evidence
 - **Blast radius** — what breaks or slows down because of it, and who feels it
 - **Interest rate** — is this getting worse on its own, worse with each
@@ -227,11 +231,12 @@ competing features, which one and why. Be opinionated.
 Calibrate honestly. If the codebase is in decent shape, say so — a scorecard
 full of manufactured findings is worse than a short one.
 
-Write the full scorecard to .codehealth/baseline/scorecard.md (create the
-Then add `baseline/scorecard.md` to the file list in .codehealth/README.md, so it keeps
+Create the required directories, then write the dated scorecard to
+.codehealth/baseline/scorecard.md. After the write succeeds, add
+`baseline/scorecard.md` to the file list in .codehealth/README.md so it keeps
 describing what actually exists.
-directories), dated at the top. In chat, reply with only the vitals table
-and the overall verdict.
+
+In chat, reply with only the vitals table and the overall verdict.
 ```
 
 Downstream, everything reads `.codehealth/baseline/scorecard.md` automatically: [02-portfolio-synthesis](02-portfolio-synthesis.md) across repos, [03-observability-review](03-observability-review.md)/[04-performance-review](04-performance-review.md)/[05-security-review](05-security-review.md) for any vital graded D or worse, and [08-health-check](08-health-check.md) as the baseline its first reading is compared against.
