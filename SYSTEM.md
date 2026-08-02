@@ -33,8 +33,35 @@ CANDIDATES          baseline + issue              against its goal        pass, 
 - **Candidates ≠ tracked.** Readings over-produce; the register is curated. An unregistered finding carries no obligation and simply resurfaces as a candidate at the next checkup.
 - **Goals are measurable or they don't count.** Every tracked item has 1–4 acceptance criteria, each with a concrete measurement procedure (a grep count, a test run, an audit-tool output, an EXPLAIN). "Improve the logging" is not a criterion; "0 `except: pass` blocks under `src/payments/`" is.
 - **Same measurement, every time.** A criterion records the exact command, so a checkup six months from now measures the identical thing. That's what makes the trend real rather than a re-litigation.
+- **A measurement that errors is not a measurement.** A broken command must never produce a value — see the invocation contract below.
 - **Nothing vanishes silently.** Every active item gets an explicit disposition at every checkup: measured (with numbers), resolved-pending-verify, closed, regressed, or blocked. A closed item whose measurement fails again reopens loudly.
 - **Vitals don't drift.** Each checkup receives the prior grades and may only change one by citing what changed in the code.
+
+## The invocation contract
+
+Every automated measurement — debt criteria and metrics alike — runs under one recorded contract, **identically at registration and at every checkup**. Without this, a command can fail and still report a number: `grep <missing-path> | wc -l` writes an error to stderr and exits 2, but `wc` prints `0` and exits `0`, and the shell reports the pipeline as success. The criterion then passes for the wrong reason, silently, forever.
+
+**`bash-pipefail-v1`** — the only contract today:
+
+| | |
+|---|---|
+| Shell | `bash` with `pipefail` enabled, so a failure anywhere in a pipeline fails the whole invocation |
+| Invocation | the recorded command is passed as an argument, never interpolated into a quoted string — a command containing quotes must not require anyone to repair the quoting, because it will be repaired differently at each end |
+| stderr | must be empty, unless the definition declares an anchored tolerated pattern |
+| Result | a measurement that fails either check yields **no value** — not zero, not a default, not "assume unchanged" |
+
+**The version is recorded with every definition, and a version is never mutated.** New behavior means `bash-pipefail-v2`, with the boundary noted in History. A contract that could change in place would silently change the meaning of every historical measurement, which is the same trend-integrity failure the recorded-command rule exists to prevent.
+
+This is what "exactly as written" means: the wrapper is *part of what's written*, fixed at registration — not something added at read time.
+
+### When a measurement is untrusted
+
+Reported as disposition **`blocked`**, carrying a cause:
+
+- **`definition-broken`** — the recorded command errored. The definition needs fixing, and readings it produced before now are suspect. Headline-reported.
+- **`unavailable`** — could not run in this environment (missing tool, no network, needs production data). Retry next checkup. Not headlined.
+
+An untrusted criterion never counts as passing · never advances, closes, regresses, or satisfies a soak · leaves the item's status unchanged. Other criteria on the item may still report values, but aggregate progress and direction are **unknown** wherever the untrusted one bears on them.
 
 ## Item lifecycle
 

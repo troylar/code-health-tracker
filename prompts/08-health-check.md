@@ -28,7 +28,34 @@ tracking BEFORE hunting for anything new.
 
 ## Part 1 — Measure every active register item
 For EVERY item not in status closed or accepted, run its recorded
-measurements exactly as written in "Done means" and report:
+measurements exactly as written in "Done means", under the invocation
+contract recorded on the item (see SYSTEM.md; `bash-pipefail-v1` unless the
+entry says otherwise).
+
+**Before trusting any measurement, confirm it is trustworthy.** A command
+that errors must never produce a value:
+- it exited 0 under the contract — pipefail means a failure anywhere in a
+  pipeline fails the whole invocation
+- it produced no stderr, or only the tolerated pattern recorded with it
+- its output parses to a single value of the expected type
+
+If any of those fail, the measurement yields **no value** — not zero, not
+the previous value, not "assume unchanged." Report the item as **blocked**
+with a cause:
+- **`definition-broken`** — the command errored. Surface it in the headline:
+  the definition needs fixing, and values it reported before now are
+  suspect.
+- **`unavailable`** — couldn't run here (missing tool, no network, needs
+  prod). Not headlined; retry next checkup.
+
+An untrusted criterion **never counts as passing** · never advances,
+closes, regresses, or satisfies a soak · leaves the item's status
+unchanged. Other criteria on the item may still report their values, but
+aggregate progress and direction are **unknown** wherever the untrusted one
+bears on them — say "unknown," never a partial percentage that reads as
+progress.
+
+For measurements that pass those checks, report:
 - Current value vs baseline vs target for each criterion
 - Progress: criteria met / total, and direction since the last checkup
   (improving / flat / worsening)
@@ -39,8 +66,9 @@ measurements exactly as written in "Done means" and report:
   - **closed** — the item was already resolved-pending-verify and all criteria
     pass again; record the closure date. (Read the status from the register —
     that's what carries the soak, so you don't need last month's report.)
-  - **blocked** — a measurement can't be run from here; say why and what's
-    needed
+  - **blocked** — a measurement could not be trusted, for either cause
+    above (`definition-broken` or `unavailable`). Say which, and what's
+    needed. Never report a value for a blocked criterion.
 Also for each measured item: does the evidence still support its recorded
 severity? If the debt has clearly grown or shrunk (more call sites, hotter
 churn, half of it already refactored away), PROPOSE a severity change with
@@ -74,9 +102,13 @@ Retired metrics are skipped silently; their history stays in the CSV.
   direction (improving / flat / worsening), and guardrail status.
 - **Guardrail breaches are alerts** — surface them in the headline alongside
   regressions, not buried in a table.
-- A command that fails or can't run here (slow/manual, missing tool, network
-  needed) gets a row with an empty value and a note saying why. Never
-  silently omit a metric — a gap in the series must be visible as a gap.
+- Apply the same trust checks as Part 1: exited 0 under the contract, no
+  unexpected stderr, output parses. A command that fails either check, or
+  can't run here at all, gets a row with an **empty value** and a note
+  carrying the cause (`definition-broken` or `unavailable`). Never
+  silently omit a metric — a gap in the series must be visible as a gap —
+  and never write a value you don't trust, since an empty field reads as a
+  gap while a wrong number reads as data.
 - If a command is broken because the repo moved on (renamed paths, replaced
   tooling), fix the command in TRACKER.md, note the fix in that metric's
   definition, and say so in the checkup. Do not change what the metric

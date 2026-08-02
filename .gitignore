@@ -1,2 +1,6 @@
 .DS_Store
+
+# A tracker's own state is generated, not source — except inside eval fixtures,
+# where the tracker state IS the thing under test.
 .codehealth/
+!eval/fixtures/**/.codehealth/

@@ -42,7 +42,15 @@ verify it runs.
 
 ### 2. Write the collection command
 - Must be deterministic, runnable from the tracker's root directory, and
-  print ONE number (pipe through whatever is needed to get there). For a
+  print ONE number, and nothing else. **Never `<something> | wc -l`** — if
+  the left side errors, `wc` still prints a number and the pipeline still
+  looks successful, so the metric records a confident value that means
+  nothing. Use a shape that separates "no matches" from "the tool failed":
+  `{ grep -c 'pat' file || [ $? -eq 1 ]; }` for one file, or
+  `{ grep -rc 'pat' dir/ || [ $? -eq 1 ]; } | awk -F: '{s+=$2} END{print s+0}'`
+  for a directory — `grep -rc` prints `file:count` per file, so summing is
+  required or the output won't parse. Run it once against a nonexistent path
+  and confirm it fails instead of printing a number. For a
   per-repo metric, write it so a repo name substitutes cleanly
   (`cd <repo> && ...`) and confirm it runs in EVERY repo — if one repo lacks
   the tooling, say so and record that repo as a permanent gap rather than
@@ -50,9 +58,12 @@ verify it runs.
 - Prefer tooling already in the repo over something new to install. If it
   needs a tool that isn't present, say so explicitly and give the install
   step as part of the definition.
-- RUN IT NOW to prove it works and to get the first value. If it fails or
-  is ambiguous, fix the command — do not record a definition you haven't
-  executed.
+- RUN IT NOW under the invocation contract in SYSTEM.md (`bash-pipefail-v1`)
+  to prove it works and to get the first value. "Works" means all three:
+  exits 0 under pipefail · produced no stderr (or only a tolerated pattern
+  you record and can show is benign) · printed a single parseable value.
+  If any fail, fix the command — **do not record a definition you haven't
+  executed cleanly.** Record the contract version with the definition.
 - **Cost** — fast (<10s, safe to run every checkup) / slow (needs a build,
   network, or full test run) / manual (a human or external system produces
   it; record the procedure and who).
