@@ -5,6 +5,43 @@
 ---
 
 ```
+TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
+repo must not be written into]
+ALLOW_REPOSITORY_WRITES: no
+If the canonical TRACKER_DIR is equal to or inside the assessed repository, STOP
+unless that line above is explicitly changed to `yes` in THIS pasted prompt.
+Permission to write into the repository is never inherited from an existing
+manifest — a leftover tracker from an earlier in-repo assessment would
+otherwise re-grant it silently. Each paste carries its own permission.
+
+Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
+replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
+and writes alike. The tracker writes nowhere else.
+
+**Validate the tracker before reading or writing anything.** Read the
+`## Tracker manifest` at the top of `.codehealth/CONTEXT.md` and confirm:
+- `repo_identity` matches this repository: normalized `origin` remote —
+  credentials stripped, trailing `.git` removed, host lowercased, SSH and
+  HTTPS forms reduced to the same `host/org/repo`
+- `assessed_repo` matches this checkout's canonical path. Identity alone
+  cannot tell two clones of one repository apart, so both are required
+- `tracker_root` matches the TRACKER_DIR you were given — **canonicalize the
+  supplied value first** (resolve symlinks; for a path that doesn't exist yet,
+  resolve its nearest existing ancestor), then compare component-for-component
+  against the manifest. `../assessments/api/` and `/work/assessments/api` are
+  the same directory; a literal string comparison would reject a valid run
+- if `external_only: yes`, that root is NOT inside the assessed repository
+
+A mismatch, or a missing manifest, means **stop and ask** — write nothing and
+create nothing. Only [PRE-context](PRE-context.md) establishes a tracker; an
+empty location here is not a first run, it means the root is wrong or a step
+was skipped. Writing anyway puts findings where nobody will look, or into a
+repository that was meant to stay clean.
+
+A tracker that already contains files proves nothing by itself — it may
+belong to another checkout, fork, client, or an earlier assessment. The
+manifest is what proves it is this one.
+
 Before anything else, read what's already on disk:
 - .codehealth/CONTEXT.md — the business stakes, what debt competes against,
   compliance scope, and environment constraints. Use it to rank findings
@@ -16,10 +53,11 @@ Before anything else, read what's already on disk:
 - .codehealth/TRACKER.md — if it defines a vitals list, grade THAT list
   instead of the default one below.
 
-If CONTEXT.md is missing, ask me for just three things before proceeding —
-what this system does and who depends on it, the roadmap it competes with,
-and any compliance scope — then continue. (Running [PRE-context](PRE-context.md) once is the
-better fix.)
+CONTEXT.md and a valid manifest are **mandatory** — see the validation rule
+above. If either is missing, stop without creating or modifying anything and
+ask me to run [PRE-context](PRE-context.md) with the intended TRACKER_DIR.
+There is no three-questions fallback: proceeding without a manifest produces
+a scorecard bound to nothing, in a directory nobody verified.
 
 Take a full health reading of this codebase. The output has two parts: the
 vitals (graded dimensions) and the findings — debt substantial enough to be
@@ -50,7 +88,10 @@ feature on a roadmap — meaning it does at least one of:
   environments that can't reproduce prod)
 - Creates operational fragility (manual deploy steps, single points of
   failure, no rollback path)
-- Concentrates knowledge risk (a load-bearing module nobody can safely touch)
+- Concentrates change risk — a load-bearing module with high fan-in, weak
+  automated coverage, and undocumented invariants. State those properties;
+  do not claim who can or cannot work on it. Complexity and coverage are
+  evidence about code; they prove nothing about anyone's knowledge.
 
 EXCLUDE: naming, formatting, style, minor duplication, "I'd have written it
 differently," missing comments, lint-level issues, and anything a codemod or
@@ -66,7 +107,12 @@ it out.
 2. If git history is available, identify the 10 highest-churn files over the
    last 12 months (`git log --since="12 months ago" --name-only`). Debt in
    high-churn code outranks identical debt in dormant code — use this in
-   your ranking. Multi-repo: run this inside each repo separately — a parent
+   your ranking. **Verify the history is complete first**: a shallow clone
+   (`git rev-parse --is-shallow-repository` → true) returns partial churn that
+   looks like dormancy. A repo simply younger than the window is NOT
+   incomplete — say the history is short and use all of it. If the command fails or the history is incomplete, record churn
+   as **unknown** and rank without it — never let missing history
+   deprioritise code, which would be absence of evidence improving a score. Multi-repo: run this inside each repo separately — a parent
    directory has no git history of its own.
 3. Investigate each scorecard dimension below by actually reading the
    relevant code — do not infer from file names alone.
@@ -102,7 +148,7 @@ ONLY the vitals that genuinely differ between repos — typically architecture
 dimensions you split and why. Don't grade every dimension for every repo:
 50 grades a month is a chore nobody sustains, and blended grades on
 platform-wide concerns are less honest than a single one. Record the
-system-wide/per-repo split in TRACKER.md so later readings keep it stable.
+system-wide/per-repo split in `.codehealth/TRACKER.md` so later readings keep it stable.
 
 Default dimensions (the standard vitals — a tracker config can add, drop,
 or rename these):
@@ -127,8 +173,8 @@ For each:
 - **Repo** — which repo it lives in, or `platform` if it spans several.
   Cross-repo findings (the same flaw in four services, an unversioned
   contract between two, logic duplicated and already drifting) usually
-  outrank single-repo ones of the same severity, because nobody owns them
-  and they get worse silently. Hunt for them deliberately.
+  outrank single-repo ones of the same severity: no single repo's tests or
+  review can catch them, so they worsen silently. Hunt for them deliberately.
 - **What it is** — one paragraph, with file/path evidence
 - **Blast radius** — what breaks or slows down because of it, and who feels it
 - **Interest rate** — is this getting worse on its own, worse with each
@@ -148,8 +194,23 @@ EXCLUDE rule — cheap AND high-leverage only.
 ### Suggested metrics
 You've just read this whole codebase, so you know what's cheaply measurable
 here. Propose 3–5 numbers worth tracking continuously — repo-appropriate,
-not generic (name the actual tool available in THIS stack), each with the
-command you'd use, its direction, and the decision it would inform. Also
+not generic (name the actual tool available in THIS stack). For each, give
+the tool and what it would count, its direction, and the decision it would
+inform — **not a written-out shell command.**
+
+**Command safety applies to suggestions too.** A suggested command must fail
+closed: if the tool errors, the command must NOT emit a number. Never propose
+`<something> | wc -l` — if the left side fails, `wc` still prints a count and
+the pipeline still looks successful, so the metric reports a confident value
+that means nothing. State the safety requirement with each suggestion; do not
+hand-write the shell here — [10-define-metric](10-define-metric.md) owns
+command construction and verifies the command by running it.
+
+Mark every suggestion **unverified**: none have been executed here, and
+registering one without running it first is how a broken measurement enters
+the record.
+
+Also
 name any vital from the list above that would be better tracked as a number
 than as a letter grade, and any dimension missing from the default list that
 matters for this system specifically.
@@ -170,9 +231,12 @@ competing features, which one and why. Be opinionated.
 Calibrate honestly. If the codebase is in decent shape, say so — a scorecard
 full of manufactured findings is worse than a short one.
 
-Write the full scorecard to .codehealth/baseline/scorecard.md (create the
-directories), dated at the top. In chat, reply with only the vitals table
-and the overall verdict.
+Create the required directories, then write the dated scorecard to
+.codehealth/baseline/scorecard.md. After the write succeeds, add
+`baseline/scorecard.md` to the file list in .codehealth/README.md so it keeps
+describing what actually exists.
+
+In chat, reply with only the vitals table and the overall verdict.
 ```
 
 Downstream, everything reads `.codehealth/baseline/scorecard.md` automatically: [02-portfolio-synthesis](02-portfolio-synthesis.md) across repos, [03-observability-review](03-observability-review.md)/[04-performance-review](04-performance-review.md)/[05-security-review](05-security-review.md) for any vital graded D or worse, and [08-health-check](08-health-check.md) as the baseline its first reading is compared against.

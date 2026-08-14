@@ -7,6 +7,12 @@
 ---
 
 ```
+TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
+repo must not be written into]
+Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
+replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
+and writes alike. The tracker writes nowhere else.
+
 ## Input (fill in)
 - Candidate finding(s) to register: [either paste the finding, or point at
   it — "top debt item #2 from the scorecard" or "candidates 1 and 3 from
@@ -73,7 +79,12 @@ If the inventory update fails, say so — don't register silently without it.
   EXPLAIN to run)
 Reject vague criteria on sight ("logging is improved") and propose the
 measurable version instead ("0 bare `except:`/`except: pass` under
-src/payments/ — measure: `grep -rn ... | wc -l`").
+src/payments/"). **Never write a counting command as `<something> | wc -l`**
+— if the left side errors, `wc` still prints a number and the pipeline still
+looks successful, so the criterion passes for the wrong reason, permanently
+and silently. A measurement command must fail closed: if the tool errors, no
+number is emitted. Verify by running it once against a path that does not
+exist and confirming it produces no value.
 
 Then red-team each criterion: how could it be satisfied WITHOUT fixing the
 underlying debt? ("0 bare except" passes if someone writes

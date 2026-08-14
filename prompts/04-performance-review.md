@@ -5,6 +5,43 @@
 ---
 
 ```
+TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
+repo must not be written into]
+ALLOW_REPOSITORY_WRITES: no
+If the canonical TRACKER_DIR is equal to or inside the assessed repository, STOP
+unless that line above is explicitly changed to `yes` in THIS pasted prompt.
+Permission to write into the repository is never inherited from an existing
+manifest — a leftover tracker from an earlier in-repo assessment would
+otherwise re-grant it silently. Each paste carries its own permission.
+
+Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
+replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
+and writes alike. The tracker writes nowhere else.
+
+**Validate the tracker before reading or writing anything.** Read the
+`## Tracker manifest` at the top of `.codehealth/CONTEXT.md` and confirm:
+- `repo_identity` matches this repository: normalized `origin` remote —
+  credentials stripped, trailing `.git` removed, host lowercased, SSH and
+  HTTPS forms reduced to the same `host/org/repo`
+- `assessed_repo` matches this checkout's canonical path. Identity alone
+  cannot tell two clones of one repository apart, so both are required
+- `tracker_root` matches the TRACKER_DIR you were given — **canonicalize the
+  supplied value first** (resolve symlinks; for a path that doesn't exist yet,
+  resolve its nearest existing ancestor), then compare component-for-component
+  against the manifest. `../assessments/api/` and `/work/assessments/api` are
+  the same directory; a literal string comparison would reject a valid run
+- if `external_only: yes`, that root is NOT inside the assessed repository
+
+A mismatch, or a missing manifest, means **stop and ask** — write nothing and
+create nothing. Only [PRE-context](PRE-context.md) establishes a tracker; an
+empty location here is not a first run, it means the root is wrong or a step
+was skipped. Writing anyway puts findings where nobody will look, or into a
+repository that was meant to stay clean.
+
+A tracker that already contains files proves nothing by itself — it may
+belong to another checkout, fork, client, or an earlier assessment. The
+manifest is what proves it is this one.
+
 Before anything else, read .codehealth/CONTEXT.md for known symptoms
 (user-reported slowness, timeouts, cost spikes), the rough scale figures
 (which change rankings a lot), and what profiling or database tooling is
@@ -62,6 +99,8 @@ hit rates) to rank these properly — phrased as questions I can answer from
 the monitoring platform or the people who run this system.
 
 Write the full report to .codehealth/baseline/performance.md. In chat, reply
+Then add `baseline/performance.md` to the file list in .codehealth/README.md, so it keeps
+describing what actually exists.
 with only the ranked suspects (one line each: mechanism + confirm step) and
 the load-bearing unknowns.
 ```

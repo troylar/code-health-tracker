@@ -79,6 +79,18 @@ The tradeoff you accept in multi-repo mode: the parent `.codehealth/` can't be c
 
 [02-portfolio-synthesis](prompts/02-portfolio-synthesis.md) still exists for the other case: genuinely separate systems, each with its own tracker, compared quarterly. In multi-repo mode its job is absorbed into the scorecard and the checkup.
 
+## Where the tracker's files live
+
+Every prompt opens with **`TRACKER_DIR`**, defaulting to `.codehealth/` inside the repo being assessed. Throughout every prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by **literal prefix replacement** — never `<TRACKER_DIR>/.codehealth/X`. Resolve `TRACKER_DIR` to a canonical physical path once at the start of a run — follow symlinks, since an absolute path is not necessarily a real one and use it for reads and writes alike.
+
+The default is right when the tracker is part of the project: the register travels with branches, and the PR that closes an item shows the register change. But committing generated assessments into a source tree isn't always appropriate or permitted — an inherited repo you don't own, a client codebase, or an environment where AI-generated findings about the code shouldn't sit in version control. Pointing the tracker directory somewhere outside the repo covers those without editing prompts:
+
+```
+TRACKER_DIR: ../assessments/payments-api/
+```
+
+Nothing else changes. The layout below is identical wherever it's rooted, and the tracker never writes outside that one directory.
+
 ## File layout (in the tracked repo, or at the parent for multi-repo)
 
 ```

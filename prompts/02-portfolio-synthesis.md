@@ -5,6 +5,14 @@
 ---
 
 ```
+TRACKER_DIRS — one line per repo, plus where this synthesis is written:
+  <repo-path> -> <tracker-dir>      e.g.  ./api -> ../assessments/api/
+  ...
+  OUTPUT -> <dir>                   where the portfolio synthesis is written
+A single scalar cannot express this: repos may have trackers in different
+places, and the output is not one of them. If a repo's tracker is missing,
+say so and exclude it — do not guess a path.
+
 ## Input
 - Today's date: [date]
 

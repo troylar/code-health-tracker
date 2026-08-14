@@ -9,6 +9,79 @@ Re-run it when the situation changes (new roadmap, new compliance scope, team tu
 ---
 
 ```
+TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
+repo must not be written into]
+Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
+replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
+and writes alike. The tracker writes nowhere else.
+
+**You are the initializer — establish the tracker root before anything else.**
+
+1. Resolve the assessed repository root and TRACKER_DIR to **canonical
+   physical** paths — follow symlinks (`realpath`, or `readlink -f`); an
+   absolute path is not necessarily a real one. `/tmp/assess` can be a symlink
+   into `/work/repo/.codehealth`, which looks external as text and lands
+   inside the repository on disk. If the tracker directory doesn't exist yet,
+   canonicalize its nearest existing parent and append the rest. Compare by
+   path components, never by string prefix, and if resolution is uncertain,
+   stop without writing.
+2. **Write nothing until I have explicitly answered this:** may the tracker
+   write inside the assessed repository — yes or no? Ask, and stop. Do not
+   proceed on silence, on an ambiguous reply, or on an assumption from
+   context. This is the only question in the kit that gates a write.
+3. **The default is external-only.** Missing, unknown, skipped, ambiguous, or
+   unanswered all mean external-only — only an explicit `yes` permits an
+   in-repository tracker. Do not infer the answer from context or from an
+   existing tracker on disk.
+   Under external-only, a tracker root equal to or inside the assessed
+   repository is an error —
+   write nothing, say the root is invalid, stop. Note that `.codehealth/` IS
+   inside the repository, so external-only always requires an explicit root;
+   accepting the shipped default would defeat the entire purpose.
+4. Only an explicit **yes** permits writing inside the repository, and then
+   record it as `external_only: no` so later prompts know it was a decision
+   rather than an omission.
+
+Record this as the FIRST section of the context file, before any prose:
+
+```
+## Tracker manifest
+assessed_repo:  <canonical physical path>
+repo_identity:  <normalized origin remote — see below; or "none">
+assessment_id:  <YYYY-MM-DD-HHMM>
+tracker_root:   <canonical physical path>
+external_only:  yes | no
+```
+
+**Deriving `repo_identity`** — it must be deterministic, or two runs of the
+same prompt disagree about whether a tracker belongs here:
+- Use the remote named **`origin`**. Not "the remote" — a repo can have
+  several, and picking a different one each run is the same bug as having
+  no check at all.
+- Normalize it: strip any embedded credentials, strip a trailing `.git`,
+  lowercase the host, and reduce `git@host:org/repo` and
+  `https://host/org/repo` to the same `host/org/repo`. Otherwise an SSH
+  clone and an HTTPS clone of one repository compare unequal.
+- No `origin` → `none`. Multiple remotes → still `origin`; record the others
+  in the context prose so the choice is visible, not silent.
+
+**`assessed_repo` is what distinguishes two checkouts.** A normalized remote
+is identical for every clone of a repository, so identity alone cannot tell
+one working copy from another. Consumers compare **both**: remote identity
+answers "is this the same project", the canonical repo path answers "is this
+the same checkout". A tracker is bound to one checkout.
+
+**Before writing, inspect TRACKER_DIR.** Empty → initialize it. Contains a
+manifest for this same repository → continue. Contains a manifest for a
+*different* repository, or artifacts with no manifest → stop and ask; an
+external tracker directory may already belong to another repo or client, and
+replacing its manifest while leaving its old reports in place produces one
+tracker holding two systems' findings.
+
+Every later prompt validates this before touching anything. Getting it wrong
+here is unrecoverable downstream — no other prompt can tell which repository
+a tracker belongs to.
+
 Interview me to build the context file for this repo's code health tracker,
 then write it to .codehealth/CONTEXT.md.
 
@@ -91,10 +164,17 @@ then write it to .codehealth/CONTEXT.md.
   must satisfy
 - Any labeling convention for debt work
 
-**People and knowledge**
-- Who owns what, and who to ask about which area
-- Any area where knowledge sits with one person
-- Whether the people who built this are still reachable
+**People and knowledge** — ask me these; they change how findings rank.
+**Do not write names or person-level claims into the file.** CONTEXT.md is
+committed where the team reads it, and "knowledge sits with one person" is a
+statement about a colleague once it's in version control.
+- Who to ask about which area (for my use during the run — not recorded)
+- Whether any area carries concentrated knowledge risk. Record only the
+  **property of the situation** — "this area has concentrated knowledge
+  risk" — never who, and never a judgment about anyone's coverage or
+  availability.
+- Whether the people who built this are still reachable (record as
+  reachable / not reachable; no names)
 
 ## Write the file
 Write .codehealth/CONTEXT.md, dated at the top, organized under the same
@@ -115,4 +195,4 @@ tracker ranks things, and anything I said that you think is worth
 double-checking with someone else.
 ```
 
-Every prompt in this kit reads `.codehealth/CONTEXT.md` when it exists, so you fill this in once and never paste context again. If it's missing, the prompts still run — they just ask you for the couple of things they specifically need.
+Every prompt in this kit reads `.codehealth/CONTEXT.md`, so you fill this in once and never paste context again. It is **required**: it carries the tracker manifest every later prompt validates before writing. Without it they stop rather than guessing a tracker root — which is what keeps an external tracker actually external.

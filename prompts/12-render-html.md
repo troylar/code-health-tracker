@@ -19,6 +19,43 @@ All renders land in `.codehealth/html/` — one folder of derived files you can 
 ---
 
 ```
+TRACKER_DIR: .codehealth/   [any path — e.g. ../assessments/<repo>/ — when the assessed
+repo must not be written into]
+ALLOW_REPOSITORY_WRITES: no
+If the canonical TRACKER_DIR is equal to or inside the assessed repository, STOP
+unless that line above is explicitly changed to `yes` in THIS pasted prompt.
+Permission to write into the repository is never inherited from an existing
+manifest — a leftover tracker from an earlier in-repo assessment would
+otherwise re-grant it silently. Each paste carries its own permission.
+
+Throughout this prompt, `.codehealth/X` means `<TRACKER_DIR>/X` by literal prefix
+replacement — NOT `<TRACKER_DIR>/.codehealth/X`. Applies to the whole document, reads
+and writes alike. The tracker writes nowhere else.
+
+**Validate the tracker before reading or writing anything.** Read the
+`## Tracker manifest` at the top of `.codehealth/CONTEXT.md` and confirm:
+- `repo_identity` matches this repository: normalized `origin` remote —
+  credentials stripped, trailing `.git` removed, host lowercased, SSH and
+  HTTPS forms reduced to the same `host/org/repo`
+- `assessed_repo` matches this checkout's canonical path. Identity alone
+  cannot tell two clones of one repository apart, so both are required
+- `tracker_root` matches the TRACKER_DIR you were given — **canonicalize the
+  supplied value first** (resolve symlinks; for a path that doesn't exist yet,
+  resolve its nearest existing ancestor), then compare component-for-component
+  against the manifest. `../assessments/api/` and `/work/assessments/api` are
+  the same directory; a literal string comparison would reject a valid run
+- if `external_only: yes`, that root is NOT inside the assessed repository
+
+A mismatch, or a missing manifest, means **stop and ask** — write nothing and
+create nothing. Only [PRE-context](PRE-context.md) establishes a tracker; an
+empty location here is not a first run, it means the root is wrong or a step
+was skipped. Writing anyway puts findings where nobody will look, or into a
+repository that was meant to stay clean.
+
+A tracker that already contains files proves nothing by itself — it may
+belong to another checkout, fork, client, or an earlier assessment. The
+manifest is what proves it is this one.
+
 ## Input (fill in)
 - Output: all               [or any of "dashboard" | "scorecard" | "checkup" |
                              "brief". Each is a full HTML document — rendering
@@ -50,6 +87,12 @@ added to fix, and it recurs every month without this check.
 - Today's date: [date]
 - For the brief — the ask: [what you want the reader to do or decide, or
   "none, this is an update"]
+
+**Assessment-only runs: use `Output: scorecard`.** `all` includes dashboard,
+checkup and brief, which read the register, metrics series and checkup
+history. If the tracking prompts were deliberately skipped those inputs do
+not exist, and rendering them yields empty shells — never invent contents
+for a target whose source data is absent; say the target was skipped and why.
 
 Render the code health tracker as self-contained HTML. Read everything on
 disk first:
@@ -329,7 +372,7 @@ consumed silently while you believed you had rendered everything.
    convention and its legend.
    Multi-repo: platform-wide vitals as one table, then per-repo splits as a
    repo × dimension matrix, with a line stating which dimensions were split
-   and why — that split is a deliberate decision recorded in TRACKER.md, and
+   and why — that split is a deliberate decision recorded in `.codehealth/TRACKER.md`, and
    a reader who can't see it will assume the missing grades were an oversight.
 3. **Overall verdict**, pulled up prominently — the conclusion belongs near the
    top for anyone who reads no further. Larger than body text, hairline rule
